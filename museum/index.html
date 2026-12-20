@@ -119,12 +119,57 @@ body {
 #status-progress::-webkit-progress-bar { background: #2a2a33; border-radius: 2px; }
 #status-progress::-webkit-progress-value { background: #c9a45c; border-radius: 2px; }
 #status-progress::-moz-progress-bar { background: #c9a45c; }
+
+#landing { position: fixed; inset: 0; z-index: 50; background: #0c0d13; color: #efe8d8; overflow-y: auto;
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif; }
+#landing .in { max-width: 880px; margin: 0 auto; padding: 28px 22px 40px; display: flex; flex-direction: column; gap: 18px; }
+#landing .hero { width: 100%; max-height: 40vh; border-radius: 6px; display: block; aspect-ratio: 1.9 / 1; object-fit: cover; }
+#landing .in { gap: 14px; }
+#landing .kick { font: 12px system-ui, sans-serif; letter-spacing: .22em; color: #c9a45c; }
+#landing h1 { margin: 0; font-size: 30px; font-weight: 500; letter-spacing: .08em; }
+#landing .lead { margin: 0; font-size: 16px; line-height: 1.9; color: #d9d1c1; }
+#landing .row { display: flex; flex-wrap: wrap; gap: 10px 26px; font: 13px/1.7 system-ui, sans-serif; color: #b8af9e; }
+#landing .row b { color: #efe8d8; font-weight: 600; margin-right: 6px; }
+#landing .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 4px; }
+#landing #enter { font: 600 17px system-ui, sans-serif; padding: 13px 34px; border: 0; border-radius: 26px; background: #c9a45c; color: #0c0d13; cursor: pointer; }
+#landing #enter:hover { background: #d8b56c; }
+#landing #land-bgm { font: 13px system-ui, sans-serif; padding: 8px 16px; border-radius: 18px; background: transparent; color: #cfc6b4; border: 1px solid #5a5446; cursor: pointer; }
+#landing #land-bgm.on { color: #0c0d13; background: #c9a45c; border-color: #c9a45c; }
+#landing .foot { font: 12px system-ui, sans-serif; color: #8d8576; display: flex; gap: 18px; flex-wrap: wrap; }
+#landing .foot a { color: #b8af9e; }
+#landing .lsw { margin-left: auto; }
 </style>
 		
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
 	</head>
 	<body>
+<div id="landing">
+  <div class="in">
+    <img class="hero" src="hero.jpg" alt="">
+    <div class="kick" data-ja="3D美術館" data-en="3D MUSEUM">3D美術館</div>
+    <h1 data-ja="田﨑昭作 美術館" data-en="Tasaki Shosaku Museum">田﨑昭作 美術館</h1>
+    <p class="lead" data-ja="画家・田﨑昭作の油彩53点を、ブラウザの中の美術館で歩いて見られます。仏陀の生涯と教えを描いた〈釈尊記〉と、シルクロードの土地と人々を描いた〈シルクロード〉。二つの連作を章に分けて展示しています。"
+      data-en="Walk through a museum in your browser and see 53 oil paintings by Tasaki Shosaku: the Shakuson-ki series on the life and teaching of the Buddha, and the Silk Road series on its lands and people, shown chapter by chapter."></p>
+    <div class="row">
+      <span data-ja="<b>歩く</b>床をクリック・タップ" data-en="<b>Walk</b>click or tap the floor"></span>
+      <span data-ja="<b>見回す</b>右ドラッグ・指でなぞる" data-en="<b>Look</b>right-drag or swipe"></span>
+      <span data-ja="<b>絵を見る</b>絵をクリック・タップ" data-en="<b>Paintings</b>click or tap one"></span>
+      <span data-ja="<b>地図</b>小さな地図を押すと大きく開き、行きたい場所を押すとそこまで移動。金の点を長押しで絵の題名" data-en="<b>Map</b>tap the small map to enlarge it, then tap where you want to go; press and hold a gold dot to see the title"></span>
+      <span data-ja="<b>読み込み</b>約26MB（PC・スマホ対応）" data-en="<b>Download</b>about 26 MB (PC and smartphone)"></span>
+    </div>
+    <div class="acts">
+      <button id="enter" type="button" data-ja="入館する" data-en="Enter the museum">入館する</button>
+      <button id="land-bgm" type="button"></button>
+    </div>
+    <div class="foot">
+      <a id="land-home" href="../ja/" data-ja="‹ 公式サイトへ戻る" data-en="‹ Back to the official site">‹ 公式サイトへ戻る</a>
+      <span>© Tasaki Shosaku Estate</span>
+      <a class="lsw" id="land-lang" href="#"></a>
+    </div>
+  </div>
+</div>
+
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
 		</canvas>
@@ -148,7 +193,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":18605192,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":18737192,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -235,6 +280,7 @@ const engine = new Engine(GODOT_CONFIG);
 			displayFailureNotice(missingMsg + missing.join('\n'));
 		}
 	} else {
+		window.__tsmStart = function () {
 		setStatusMode('progress');
 		engine.startGame({
 			'onProgress': function (current, total) {
@@ -249,6 +295,8 @@ const engine = new Engine(GODOT_CONFIG);
 		}).then(() => {
 			setStatusMode('hidden');
 		}, displayFailureNotice);
+		};
+		setStatusMode('hidden');
 	}
 }());
 		</script>
@@ -270,6 +318,39 @@ const engine = new Engine(GODOT_CONFIG);
       m.textContent = '読み込み中… ' + v + '%　Now loading';
     }
   }, 200);
+})();
+</script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search).get('lang'), saved = '';
+  try { saved = localStorage.getItem('tsm_lang') || ''; } catch (e) {}
+  var lang = (q === 'en' || q === 'ja') ? q : (saved === 'en' || saved === 'ja') ? saved : ((navigator.language || '').toLowerCase().indexOf('ja') === 0 ? 'ja' : 'en');
+  var bgm = false; try { bgm = localStorage.getItem('tsm_bgm') === '1'; } catch (e) {}
+  function paint() {
+    document.querySelectorAll('#landing [data-ja]').forEach(function (el) { el.innerHTML = el.getAttribute('data-' + lang); });
+    document.getElementById('land-home').href = lang === 'ja' ? '../ja/' : '../';
+    document.getElementById('land-lang').textContent = lang === 'ja' ? 'English' : '日本語';
+    var b = document.getElementById('land-bgm');
+    b.classList.toggle('on', bgm);
+    b.textContent = lang === 'ja' ? (bgm ? '♪ BGM：オン' : '♪ BGM：オフ') : (bgm ? '♪ Music: on' : '♪ Music: off');
+    document.documentElement.lang = lang;
+  }
+  document.getElementById('land-lang').addEventListener('click', function (e) {
+    e.preventDefault(); lang = lang === 'ja' ? 'en' : 'ja';
+    try { localStorage.setItem('tsm_lang', lang); } catch (err) {}
+    paint();
+  });
+  document.getElementById('land-bgm').addEventListener('click', function () {
+    bgm = !bgm; try { localStorage.setItem('tsm_bgm', bgm ? '1' : '0'); } catch (e) {}
+    var lb = document.getElementById('loader-bgm'); if (lb) { lb.classList.toggle('on', bgm); lb.textContent = bgm ? '♪ BGM：オン　Music: on' : '♪ BGM：オフ　Music: off'; }
+    paint();
+  });
+  document.getElementById('enter').addEventListener('click', function () {
+    try { localStorage.setItem('tsm_lang', lang); } catch (e) {}
+    document.getElementById('landing').style.display = 'none';
+    if (window.__tsmStart) window.__tsmStart();
+  });
+  paint();
 })();
 </script>
 </body>

@@ -183,3 +183,16 @@ footer.site-footer a { color: var(--muted); border-bottom: 1px solid var(--line)
   color: #6e3524;
   margin: 18px 0;
 }
+
+/* 3D美術館への入口（ホームの大きな案内。2026-12-20） */
+a.museum-cta { display: grid; grid-template-columns: 1.3fr 1fr; gap: 0; margin: 28px 0 8px; border: 1px solid var(--line);
+  border-radius: 8px; overflow: hidden; background: #0f1118; color: #efe8d8; border-bottom: 1px solid var(--line); }
+a.museum-cta:hover { color: #efe8d8; box-shadow: 0 4px 18px rgba(0,0,0,.18); }
+a.museum-cta img { width: 100%; height: 100%; object-fit: cover; display: block; min-height: 200px; }
+a.museum-cta .txt { padding: 22px 24px; display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+a.museum-cta .kicker { font-size: .8rem; letter-spacing: .18em; color: #c9a45c; }
+a.museum-cta strong { font-size: 1.35rem; font-weight: 600; line-height: 1.4; }
+a.museum-cta .desc { font-size: .95rem; color: #cfc6b4; }
+a.museum-cta .btn { align-self: flex-start; margin-top: 6px; padding: 8px 18px; border-radius: 20px; background: #c9a45c; color: #0f1118;
+  font-size: .95rem; font-family: system-ui, sans-serif; }
+@media (max-width: 640px) { a.museum-cta { grid-template-columns: 1fr; } a.museum-cta img { min-height: 0; aspect-ratio: 1.9 / 1; } }
