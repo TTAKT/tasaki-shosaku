@@ -195,7 +195,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":20755044,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":20969860,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -287,7 +287,7 @@ const engine = new Engine(GODOT_CONFIG);
 		engine.startGame({
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
-					statusProgress.value = current;
+					window.__tsmProg = [current, total]; if (window.__tsmShow) { window.__tsmShow(); return; } statusProgress.value = current;
 					statusProgress.max = total;
 				} else {
 					statusProgress.removeAttribute('value');
@@ -311,14 +311,18 @@ const engine = new Engine(GODOT_CONFIG);
   b.addEventListener('click', function () { on = !on; try { localStorage.setItem('tsm_bgm', on ? '1' : '0'); } catch (e) {} show(on); });
 })();
 (function () {
-  var t = setInterval(function () {
-    var pr = document.getElementById('status-progress'), m = document.getElementById('loader-msg');
-    if (!pr || !m) { clearInterval(t); return; }
-    if (pr.max > 0 && pr.value > 0) {
-      var v = Math.min(99, Math.floor(pr.value / pr.max * 100));
-      m.textContent = '読み込み中… ' + v + '%　Now loading';
-    }
-  }, 200);
+  // 割合は時間に合うように：受け取り（本体と中身）を 0〜85%。受け取りが済むと、本体の翻訳と館の組み立てで画面が数秒止まるので、
+  // その前に「館を準備しています」に切り替えておく（前は 97% のまま止まって見えた。2026-12-20 ユーザー「読み込み中と時間対応してなくない」）
+  var shown = 0;
+  window.__tsmShow = function () {
+    var pr = document.getElementById('status-progress'), m = document.getElementById('loader-msg'), g = window.__tsmProg;
+    if (!pr || !m || !g || !(g[1] > 0 && g[0] > 0)) return;
+    var f = g[0] / g[1];
+    var prep = f > 0.97;
+    shown = Math.max(shown, prep ? 90 : Math.floor(f * 85));
+    pr.value = shown; pr.max = 100;
+    m.textContent = prep ? '館を準備しています… 数秒お待ちください　Preparing the museum' : '読み込み中… ' + shown + '%　Now loading';
+  };
 })();
 </script>
 <script>
