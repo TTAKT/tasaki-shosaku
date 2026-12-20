@@ -110,6 +110,9 @@ body {
 #loader .ttl { font-size: 26px; letter-spacing: .12em; }
 #loader .sub { font-size: 13px; letter-spacing: .2em; color: #a9a294; font-family: system-ui, sans-serif; }
 #loader .msg { font-size: 13px; color: #c7b58a; font-family: system-ui, sans-serif; min-height: 1.2em; }
+#loader-bgm { margin-top: 6px; background: transparent; color: #cfc6b4; border: 1px solid #5a5446; border-radius: 16px;
+  padding: 6px 16px; font-size: 13px; cursor: pointer; font-family: system-ui, sans-serif; }
+#loader-bgm.on { color: #0c0d13; background: #c9a45c; border-color: #c9a45c; }
 #status-progress { width: 220px !important; height: 3px !important; margin-top: 4px; accent-color: #c9a45c;
   appearance: none; -webkit-appearance: none; background: #2a2a33; border: 0; border-radius: 2px; }
 #status-progress::-webkit-progress-bar { background: #2a2a33; border-radius: 2px; }
@@ -135,6 +138,7 @@ body {
 				<div class="ttl">田﨑昭作 美術館</div>
 				<div class="sub">TASAKI SHOSAKU MUSEUM</div>
 				<div class="msg" id="loader-msg">読み込み中… Now loading</div>
+				<button id="loader-bgm" type="button">♪ BGM：オフ　Music: off</button>
 			</div>
 			<img id="status-splash" class="show-image--false fullsize--true use-filter--true" src="index.png" alt="">
 			<progress id="status-progress"></progress>
@@ -143,7 +147,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":16811048,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":16814232,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -247,7 +251,15 @@ const engine = new Engine(GODOT_CONFIG);
 	}
 }());
 		</script>
-	<script>
+	<script>document.getElementById('canvas').addEventListener('contextmenu', function (e) { e.preventDefault(); });</script>
+<script>
+(function () {
+  var b = document.getElementById('loader-bgm');
+  function show(on) { b.classList.toggle('on', on); b.textContent = on ? '♪ BGM：オン　Music: on' : '♪ BGM：オフ　Music: off'; }
+  var on = false; try { on = localStorage.getItem('tsm_bgm') === '1'; } catch (e) {}
+  show(on);
+  b.addEventListener('click', function () { on = !on; try { localStorage.setItem('tsm_bgm', on ? '1' : '0'); } catch (e) {} show(on); });
+})();
 (function () {
   var t = setInterval(function () {
     var pr = document.getElementById('status-progress'), m = document.getElementById('loader-msg');
