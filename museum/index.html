@@ -134,7 +134,8 @@ body {
 #landing #enter { font: 600 17px system-ui, sans-serif; padding: 13px 34px; border: 0; border-radius: 26px; background: #c9a45c; color: #0c0d13; cursor: pointer; }
 #landing #enter:hover { background: #d8b56c; }
 #landing #land-bgm { font: 13px system-ui, sans-serif; padding: 8px 16px; border-radius: 18px; background: transparent; color: #cfc6b4; border: 1px solid #5a5446; cursor: pointer; }
-#landing #land-bgm.on { color: #0c0d13; background: #c9a45c; border-color: #c9a45c; }
+#landing #land-bgm.on, #landing #land-inv.on { color: #0c0d13; background: #c9a45c; border-color: #c9a45c; }
+#landing #land-inv { font: 13px system-ui, sans-serif; padding: 8px 16px; border-radius: 18px; background: transparent; color: #cfc6b4; border: 1px solid #5a5446; cursor: pointer; }
 #landing .foot { font: 12px system-ui, sans-serif; color: #8d8576; display: flex; gap: 18px; flex-wrap: wrap; }
 #landing .foot a { color: #b8af9e; }
 #landing .lsw { margin-left: auto; }
@@ -155,12 +156,13 @@ body {
       <span data-ja="<b>歩く</b>床をクリック・タップ" data-en="<b>Walk</b>click or tap the floor"></span>
       <span data-ja="<b>見回す</b>右ドラッグ・指でなぞる" data-en="<b>Look</b>right-drag or swipe"></span>
       <span data-ja="<b>絵を見る</b>絵をクリック・タップ" data-en="<b>Paintings</b>click or tap one"></span>
-      <span data-ja="<b>地図</b>小さな地図を押すと大きく開き、行きたい場所を押すとそこまで移動。金の点を長押しで絵の題名" data-en="<b>Map</b>tap the small map to enlarge it, then tap where you want to go; press and hold a gold dot to see the title"></span>
+      <span data-ja="<b>地図</b>小さな地図を押すと大きく開き、行きたい場所を押すとそこまで移動。金の点を押すと絵の題名" data-en="<b>Map</b>tap the small map to enlarge it, then tap where you want to go; tap a gold dot to see the title"></span>
       <span data-ja="<b>読み込み</b>約26MB（PC・スマホ対応）" data-en="<b>Download</b>about 26 MB (PC and smartphone)"></span>
     </div>
     <div class="acts">
       <button id="enter" type="button" data-ja="入館する" data-en="Enter the museum">入館する</button>
       <button id="land-bgm" type="button"></button>
+      <button id="land-inv" type="button"></button>
     </div>
     <div class="foot">
       <a id="land-home" href="../ja/" data-ja="‹ 公式サイトへ戻る" data-en="‹ Back to the official site">‹ 公式サイトへ戻る</a>
@@ -193,7 +195,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":18737192,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":19112648,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -296,7 +298,6 @@ const engine = new Engine(GODOT_CONFIG);
 			setStatusMode('hidden');
 		}, displayFailureNotice);
 		};
-		setStatusMode('hidden');
 	}
 }());
 		</script>
@@ -326,6 +327,7 @@ const engine = new Engine(GODOT_CONFIG);
   try { saved = localStorage.getItem('tsm_lang') || ''; } catch (e) {}
   var lang = (q === 'en' || q === 'ja') ? q : (saved === 'en' || saved === 'ja') ? saved : ((navigator.language || '').toLowerCase().indexOf('ja') === 0 ? 'ja' : 'en');
   var bgm = false; try { bgm = localStorage.getItem('tsm_bgm') === '1'; } catch (e) {}
+  var inv = false; try { inv = localStorage.getItem('tsm_invert') === '1'; } catch (e) {}
   function paint() {
     document.querySelectorAll('#landing [data-ja]').forEach(function (el) { el.innerHTML = el.getAttribute('data-' + lang); });
     document.getElementById('land-home').href = lang === 'ja' ? '../ja/' : '../';
@@ -333,8 +335,15 @@ const engine = new Engine(GODOT_CONFIG);
     var b = document.getElementById('land-bgm');
     b.classList.toggle('on', bgm);
     b.textContent = lang === 'ja' ? (bgm ? '♪ BGM：オン' : '♪ BGM：オフ') : (bgm ? '♪ Music: on' : '♪ Music: off');
+    var iv = document.getElementById('land-inv');
+    iv.classList.toggle('on', inv);
+    iv.textContent = lang === 'ja' ? ('⇆ 視点の左右反転：' + (inv ? 'オン' : 'オフ')) : ('⇆ Reverse look: ' + (inv ? 'on' : 'off'));
     document.documentElement.lang = lang;
   }
+  document.getElementById('land-inv').addEventListener('click', function () {
+    inv = !inv; try { localStorage.setItem('tsm_invert', inv ? '1' : '0'); } catch (e) {}
+    paint();
+  });
   document.getElementById('land-lang').addEventListener('click', function (e) {
     e.preventDefault(); lang = lang === 'ja' ? 'en' : 'ja';
     try { localStorage.setItem('tsm_lang', lang); } catch (err) {}
