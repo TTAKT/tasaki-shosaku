@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>ミニゲームテスト｜田﨑昭作 美術館</title><meta name="robots" content="noindex"><meta name="google" content="notranslate">
+		<title>ミニゲームテスト｜田﨑昭作 美術館</title><meta name="robots" content="noindex"><meta name="google" content="notranslate"><meta name="theme-color" content="#0F1328">
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -95,6 +95,131 @@ body {
 
 	</head>
 	<body>
+<!--MG-TITLE-BEGIN--><!-- タイトル画面（HTML。2026-12-21 19:18 ユーザー「複数のえが重なってるような画像」「デザイン性が全くない」）
+     夜の修復台：藍の台の上に、今夜の一枚を一番上にして数枚の絵が重なる。右に縦書きの題簽（和紙・金の縁）と朱の印。
+     ボタンは朱。押すと Godot に知らせて消える（window.__mgCmd）。Godot は裏で読み込む -->
+<style>
+@font-face{font-family:"HM";src:url("hm800.ttf") format("truetype");font-weight:800;font-display:block}
+@font-face{font-family:"HM";src:url("hm500.ttf") format("truetype");font-weight:500;font-display:block}
+@font-face{font-family:"HG";src:url("hg500.ttf") format("truetype");font-weight:500;font-display:swap}
+@font-face{font-family:"HG";src:url("hg700.ttf") format("truetype");font-weight:700;font-display:swap}
+#mg-title{--ai:#151B36;--ai-deep:#090C1A;--kin:#C9A35A;--shu:#B8432F;--washi:#EEE5D2;--sumi:#1E1B17;
+  position:fixed;inset:0;z-index:50;overflow:hidden;background:var(--ai-deep);color:var(--washi);
+  font-family:"HG",sans-serif;font-weight:500;font-feature-settings:"palt";display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+/* 灯り：上から絵の山に落ちる光だまりと、四隅の暗がり */
+#mg-title .lamp{position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(60% 38% at 46% 42%,rgba(255,214,150,.26),rgba(255,214,150,.08) 55%,rgba(255,214,150,0) 75%),
+    radial-gradient(140% 100% at 50% 40%,rgba(0,0,0,0) 40%,rgba(0,0,0,.7) 100%),
+    linear-gradient(180deg,var(--ai) 0%,var(--ai-deep) 85%)}
+#mg-title .grain{position:absolute;inset:0;pointer-events:none;opacity:.35;mix-blend-mode:soft-light;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+#mg-title header{position:relative;display:flex;justify-content:space-between;align-items:center;padding:18px 22px 0}
+#mg-title .house{font-family:"HM",serif;font-weight:500;font-size:15px;letter-spacing:.08em;color:rgba(238,229,210,.85)}
+#mg-title .snd{width:40px;height:40px;border-radius:50%;border:1px solid rgba(238,229,210,.28);background:rgba(255,255,255,.04);color:var(--washi);font-size:17px}
+#mg-title .snd.off{opacity:.4}
+#mg-title .table{position:relative;flex:1;min-height:0}
+#mg-title .card{position:absolute;left:42%;top:50%;background:#000;border:5px solid #F2ECDF;transform-origin:50% 60%;
+  box-shadow:1px 2px 2px rgba(0,0,0,.55),16px 26px 34px rgba(0,0,0,.6)}
+#mg-title .card img{display:block;width:100%;height:100%;object-fit:cover}
+#mg-title .card.c3{transform:translate(-72%,-80%) rotate(-14deg);filter:brightness(.55) saturate(.75)}
+#mg-title .card.c2{transform:translate(-28%,-28%) rotate(11deg);filter:brightness(.62) saturate(.8)}
+#mg-title .card.c1{transform:translate(-66%,-38%) rotate(-7deg);filter:brightness(.72) saturate(.85)}
+#mg-title .card.top{transform:translate(-50%,-50%) rotate(1.5deg);border-width:6px;overflow:visible;animation:settle 1.1s cubic-bezier(.2,.8,.2,1) both;
+  box-shadow:1px 2px 2px rgba(0,0,0,.6),22px 34px 44px rgba(0,0,0,.65)}
+/* 灯りのつや：左上から明るく、右下へ沈む */
+#mg-title .card.top::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(128deg,rgba(255,238,205,.22) 0%,rgba(255,238,205,0) 38%,rgba(0,0,0,0) 60%,rgba(0,0,0,.28) 100%)}
+@keyframes settle{from{transform:translate(-50%,-60%) rotate(-4deg);opacity:0}to{transform:translate(-50%,-50%) rotate(1.5deg);opacity:1}}
+/* 崩れ：一番上の絵から1ピースが外れ、台の上に転がる */
+#mg-title .hole,#mg-title .pc{position:absolute;-webkit-mask:var(--pz) center/100% 100% no-repeat;mask:var(--pz) center/100% 100% no-repeat}
+#mg-title .hole{background:radial-gradient(circle at 35% 30%,#1A1F36,#05070F 70%);z-index:1}
+#mg-title .pcw{position:absolute;z-index:2;filter:drop-shadow(0 0 .6px rgba(255,246,225,1)) drop-shadow(8px 14px 10px rgba(0,0,0,.65));transform:translate(var(--dx),var(--dy)) rotate(19deg);animation:roll 1.3s .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes roll{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--dx),var(--dy)) rotate(19deg)}}
+#mg-title .pc{inset:0;background-repeat:no-repeat}
+/* 題簽：和紙の繊維と、金の二重の線 */
+#mg-title .daisen{position:absolute;right:16px;top:7%;writing-mode:vertical-rl;color:var(--sumi);
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.02 .35' numOctaves='3'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .45  0 0 0 0 .3  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>"),
+    linear-gradient(180deg,#F4ECDB,#E6DAC1);
+  font-family:"HM",serif;font-weight:800;font-size:38px;line-height:1;letter-spacing:.12em;padding:26px 13px 30px;
+  box-shadow:inset 0 0 0 5px #F4ECDB,inset 0 0 0 6px var(--kin),inset 0 0 0 9px #F4ECDB,inset 0 0 0 10px rgba(201,163,90,.6),
+    2px 3px 3px rgba(0,0,0,.45),14px 24px 30px rgba(0,0,0,.55);transform:rotate(2deg)}
+#mg-title .seal{position:absolute;right:26px;width:38px;height:38px;color:#F7E9DA;
+  background:radial-gradient(circle at 30% 25%,#CC5A42,#A23524 75%);
+  font-family:"HM",serif;font-weight:800;font-size:14px;line-height:15px;display:grid;place-items:center;text-align:center;border-radius:4px;
+  box-shadow:inset 0 0 0 2px rgba(247,233,218,.55),1px 2px 3px rgba(0,0,0,.5);transform:rotate(-5deg)}
+#mg-title footer{position:relative;padding:0 24px 26px}
+#mg-title .tonight{margin:0 0 2px;font-size:12px;color:rgba(238,229,210,.62);letter-spacing:.06em}
+#mg-title .ttl{margin:0 0 16px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#mg-title .ttl b{font-family:"HM",serif;font-weight:800;font-size:28px;line-height:1.2;color:#F6F0E3;letter-spacing:.01em}
+#mg-title .ttl span{font-size:13px;color:rgba(238,229,210,.62)}
+#mg-title .go{display:block;width:100%;height:58px;border:0;border-radius:8px;color:#FBF3E6;
+  background:linear-gradient(180deg,#C9553C,#A63A27);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -2px 0 rgba(0,0,0,.2),0 10px 22px rgba(166,58,39,.38);
+  font-family:"HG",sans-serif;font-weight:700;font-size:17px;letter-spacing:.14em}
+#mg-title .go:active{transform:translateY(1px);filter:brightness(.95)}
+#mg-title .row{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+#mg-title .more{background:none;border:0;color:var(--washi);font-family:"HG",sans-serif;font-weight:700;font-size:14px;padding:10px 0;text-decoration:underline;text-underline-offset:6px;text-decoration-color:rgba(201,163,90,.75)}
+#mg-title .done{font-size:13px;color:rgba(238,229,210,.6)}
+#mg-title button:focus-visible{outline:2px solid var(--kin);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){#mg-title .card.top,#mg-title .pcw{animation:none}}
+#mg-title.hide{transition:opacity .35s;opacity:0;pointer-events:none}
+</style>
+<div id="mg-title" role="dialog" aria-label="タイトル">
+  <div class="lamp"></div><div class="grain"></div>
+  <header><span class="house">田﨑昭作 美術館</span><button class="snd" id="mg-snd" aria-label="音楽">♪</button></header>
+  <div class="table" id="mg-table"></div>
+  <footer>
+    <p class="tonight">今夜の一枚</p>
+    <p class="ttl"><b id="mg-tt"></b><span id="mg-ty"></span></p>
+    <button class="go" id="mg-go">修復をはじめる</button>
+    <div class="row"><span class="done" id="mg-done"></span></div>
+  </footer>
+</div>
+<script>
+(function(){
+  var W={"ok": ["02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "17", "18", "34", "35", "36", "37", "38", "39", "41", "42", "43", "44", "45", "46", "47", "49", "51", "52", "53", "54", "55", "56", "57", "58", "59", "60", "64", "65", "66", "67", "68", "69", "71", "72"], "meta": {"01": ["此岸彼岸", 1984], "02": ["祝福", 1986], "03": ["追憶", 1987], "04": ["風神", 1988], "05": ["雷神", 1989], "06": ["飛天", 1990], "07": ["シルクロードの乙女", 1990], "08": ["オアシス", 1991], "09": ["チンチャーとスジャター", 1991], "10": ["泉", 1992], "11": ["泉の門", 1992], "12": ["行者", 1993], "13": ["沙州胡人", 1981], "14": ["業", 1981], "15": ["四門出遊", 1982], "16": ["行", 1978], "17": ["出城", 1979], "18": ["女の十一面", 1980], "34": ["手", 1966], "35": ["仏たち", 1966], "36": ["鳥の園", 1967], "37": ["サマルカンドの女王", 1972], "38": ["サルタンの夢", 1973], "39": ["不安な期待", 1973], "40": ["絹の道", 1974], "41": ["アルハムブラ（赤い城）", 1975], "42": ["創造神", 1976], "43": ["シルクロードの記念碑", 1976], "44": ["シルクロードの姉妹", 1977], "45": ["敦煌", 1982], "46": ["嘉峪関", 1983], "47": ["長安", 1985], "48": ["掠奪", 1985], "49": ["敦煌飛天", 1985], "50": ["娘子軍", 1986], "51": ["エメラルド寺院", 1987], "52": ["天山細君", 1990], "53": ["五比丘尼とマーラ三人娘", 1993], "54": ["5人の比丘尼", 1993], "55": ["牽牛（七夕）", 1994], "56": ["織姫（七夕）", 1995], "57": ["瑞翔（緞帳のための）", 1994], "58": ["北から南から", 1995], "59": ["雨神", 1996], "60": ["花神", 1997], "64": ["日神", 1997], "65": ["月神", 1997], "66": ["女たちの記念碑", 1998], "67": ["雪神", 1998], "68": ["霧神", 1999], "69": ["飛天・地天", 1999], "71": ["風神（シルクロード）", 1988], "72": ["雷神（シルクロード）", 1988]}}, NAME="夜の修復室";
+  var day=Math.floor(Date.now()/86400000+9/24), ok=W.ok, n=ok.length;
+  var ids=[ok[day%n],ok[(day+7)%n],ok[(day+19)%n],ok[(day+31)%n]];
+  var q=new URLSearchParams(location.search); if(q.get('hero')) ids[0]=q.get('hero');
+  var t=document.getElementById('mg-table'), cls=['top','c1','c2','c3'];
+  for(var i=3;i>=0;i--){var c=document.createElement('div');c.className='card '+cls[i];
+    var im=new Image();im.alt='';im.src='w/'+ids[i]+'.jpg';c.appendChild(im);
+    if(i==0){c.id='mg-top'}
+    t.appendChild(c);}
+  // ジグソーの1ピースの形（右と下につまみ）
+  var PZ="url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'><path d='M0 0H100V34C112 26 126 34 126 50S112 74 100 66V100H66C74 112 66 126 50 126S26 112 34 100H0Z' fill='black'/></svg>\")";
+  function piece(c,w,h){var old=c.querySelectorAll('.hole,.pcw');[].forEach.call(old,function(e){e.remove()});
+    var u=Math.min(w,h)*0.30, x=w*0.56, y=h*0.38, S=u*1.4, src=c.querySelector('img').src;
+    var hole=document.createElement('div');hole.className='hole';hole.style.cssText='--pz:'+PZ+';left:'+x+'px;top:'+y+'px;width:'+S+'px;height:'+S+'px';
+    // ピースは絵の外（台の上、右下）まで転がす
+    var pw=document.createElement('div');pw.className='pcw';pw.style.cssText='left:'+x+'px;top:'+y+'px;width:'+S+'px;height:'+S+'px;--dx:'+(w-x-S*0.35)+'px;--dy:'+(h-y+S*0.05)+'px';
+    var pc=document.createElement('div');pc.className='pc';pc.style.cssText='--pz:'+PZ+';background-image:url('+src+');background-size:'+w+'px '+h+'px;background-position:'+(-x)+'px '+(-y)+'px';
+    pw.appendChild(pc);c.appendChild(hole);c.appendChild(pw);}
+  function lay(){var r=t.getBoundingClientRect(), base=Math.min(r.width*0.78, r.height*0.70);
+    [].forEach.call(t.querySelectorAll('.card'),function(c,k){var im=c.querySelector('img');
+      var f=function(){var a=im.naturalWidth/im.naturalHeight||1.3, s=(c.classList.contains('top')?1:0.82)*base;
+        var w=a>=1?s:s*a, h=a>=1?s/a:s; c.style.width=w+'px';c.style.height=h+'px';
+        if(c.id=='mg-top')piece(c,w,h)};
+      if(im.complete)f(); else im.onload=f;});}
+  lay(); addEventListener('resize',lay);
+  var d=document.createElement('div');d.className='daisen';d.textContent=NAME;t.appendChild(d);
+  var s=document.createElement('div');s.className='seal';s.innerHTML='昭<br>作';t.appendChild(s);
+  // 印は題簽の下端に（字が読み込まれて題簽の長さが決まってから置く）
+  function seal(){var b=d.getBoundingClientRect(),tb=t.getBoundingClientRect();s.style.top=(b.bottom-tb.top-10)+'px'}
+  requestAnimationFrame(seal); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(seal); addEventListener('resize',seal);
+  var m=W.meta[ids[0]]||['',''];document.getElementById('mg-tt').textContent='《'+m[0]+'》';document.getElementById('mg-ty').textContent=m[1]+'年';
+  var done=0;try{done=JSON.parse(localStorage.getItem('tsm_mg_done')||'[]').length}catch(e){}
+  document.getElementById('mg-done').textContent='修復済み '+done+' / 48';
+  var snd=document.getElementById('mg-snd');function sv(){var on=true;try{on=localStorage.getItem('tsm_mg_bgm')!=='0'}catch(e){} snd.classList.toggle('off',!on)}
+  sv();snd.onclick=function(){try{localStorage.setItem('tsm_mg_bgm',snd.classList.contains('off')?'1':'0')}catch(e){} sv()};
+  function go(cmd){window.__mgCmd=cmd+':'+ids[0];var el=document.getElementById('mg-title');el.classList.add('hide');setTimeout(function(){el.style.display='none'},400)}
+  document.getElementById('mg-go').onclick=function(){go('room')};
+})();
+</script>
+<!--MG-TITLE-END-->
+
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
 		</canvas>
@@ -111,7 +236,7 @@ body {
 
 		<script src="../../museum/index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"../../museum/index","mainPack":"index.pck","experimentalVK":false,"fileSizes":{"index.pck":5075760,"../../museum/index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"../../museum/index","mainPack":"index.pck","experimentalVK":false,"fileSizes":{"index.pck":12261476,"../../museum/index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
