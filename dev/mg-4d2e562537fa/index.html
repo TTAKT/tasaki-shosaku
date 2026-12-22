@@ -164,12 +164,21 @@ body {
 #mg-title .done{font-size:13px;color:rgba(238,229,210,.6)}
 #mg-title button:focus-visible{outline:2px solid var(--kin);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){#mg-title .card.top,#mg-title .pcw{animation:none}}
+#mg-title .oni{position:absolute;left:6px;bottom:2px;width:120px;height:110px;z-index:5;cursor:pointer;
+  background:url(oni_idle.webp) 0 0/3720px 110px no-repeat;animation:oniI 2.58s steps(31) infinite;filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}
+#mg-title .oni.g{background-image:url(oni_giggle.webp);background-size:2520px 110px;animation:oniG 1.75s steps(21) 1}
+@keyframes oniI{to{background-position:-3720px 0}}
+@keyframes oniG{to{background-position:-2520px 0}}
+#mg-title .bub{position:absolute;left:112px;bottom:60px;max-width:58%;z-index:6;background:#EEE5D2;color:#1E1B17;border-radius:12px;padding:9px 12px;
+  font-family:"HG",sans-serif;font-weight:700;font-size:13px;line-height:1.5;box-shadow:0 6px 14px rgba(0,0,0,.45);opacity:0;transform:translateY(6px) scale(.96);transition:opacity .2s,transform .2s;pointer-events:none}
+#mg-title .bub.on{opacity:1;transform:none}
+#mg-title .bub::before{content:"";position:absolute;left:-7px;bottom:14px;border:7px solid transparent;border-right-color:#EEE5D2;border-left:0}
 #mg-title.hide{transition:opacity .35s;opacity:0;pointer-events:none}
 </style>
 <div id="mg-title" role="dialog" aria-label="タイトル">
   <div class="lamp"></div><div class="grain"></div>
   <header><span class="house">田﨑昭作 美術館</span><button class="snd" id="mg-snd" aria-label="音楽">♪</button></header>
-  <div class="table" id="mg-table"></div>
+  <div class="table" id="mg-table"><div class="oni" id="mg-oni" role="button" aria-label="鬼っ子"></div><div class="bub" id="mg-bub"></div></div>
   <footer>
     <p class="tonight">今夜の一枚</p>
     <p class="ttl"><b id="mg-tt"></b><span id="mg-ty"></span></p>
@@ -212,9 +221,26 @@ body {
   var m=W.meta[ids[0]]||['',''];document.getElementById('mg-tt').textContent='《'+m[0]+'》';document.getElementById('mg-ty').textContent=m[1]+'年';
   var done=0;try{done=JSON.parse(localStorage.getItem('tsm_mg_done')||'[]').length}catch(e){}
   document.getElementById('mg-done').textContent='修復済み '+done+' / 48';
+  // 鬼っ子：押すと話す（12/22 01:07 ユーザー「トップ画面にもいていいよ」。丁寧語・「ぼく」・からかいは弱く）
+  var LINES=["いらっしゃいませ。……あ、まだ開館前でした。","今夜の一枚、ぼくも気に入っています。","崩れた絵、直してもらえますか？","わっ。……びっくりしました。","音を鳴らすなら、右上の♪です。","開館まで、あと少しです。たぶん。"];
+  var oni=document.getElementById('mg-oni'),bub=document.getElementById('mg-bub'),li=-1,bt=0;
+  oni.onclick=function(e){e.stopPropagation();var i=Math.floor(Math.random()*LINES.length);if(i==li)i=(i+1)%LINES.length;li=i;
+    bub.textContent=LINES[i];bub.classList.add('on');clearTimeout(bt);bt=setTimeout(function(){bub.classList.remove('on')},3200);
+    oni.classList.remove('g');void oni.offsetWidth;oni.classList.add('g');setTimeout(function(){oni.classList.remove('g')},1750);startBgm()};
+  // 音楽：タイトルでは今夜の一枚の曲（なければ《牽牛》）。ブラウザは人が触るまで鳴らせないので、最初に触れたときに静かに始める
+  var MB=['05','08','09','10','11','12','13','34','35','36','37','38','39','42','45','46','52','55','59','66','67','68','69'],OWN=['57','60','65'];
+  var hid=ids[0],src=MB.indexOf(hid)>=0?'../../museum/bgm/'+hid+'.ogg':(OWN.indexOf(hid)>=0?'bgm/'+hid+'.ogg':'../../museum/bgm/55.ogg');
+  var au=null,fadeT=0;
+  function bgmOn(){try{return localStorage.getItem('tsm_mg_bgm')!=='0'}catch(e){return true}}
+  // 上げるときは sin、下げるときは cos の形で動かす（部屋の曲と重なって替わるとき、音の強さの合計が変わらない）
+  function fade(to,ms,done){if(!au)return;clearInterval(fadeT);var from=au.volume,t0=Date.now(),up=to>from;fadeT=setInterval(function(){var k=Math.min(1,(Date.now()-t0)/ms),c=up?Math.sin(k*Math.PI/2):1-Math.cos(k*Math.PI/2);au.volume=Math.max(0,Math.min(1,from+(to-from)*c));if(k>=1){clearInterval(fadeT);if(done)done()}},30)}
+  function startBgm(){if(!bgmOn())return;if(!au){au=new Audio(src);au.loop=true;au.volume=0}var pr=au.paused?au.play():null;if(pr&&pr.catch)pr.catch(function(){});fade(0.35,2200)}
+  // 開いたらすぐ鳴らす（アプリでは鳴る）。ブラウザが止めたときだけ、最初に触れたときに鳴らす（12/22 01:12 ユーザー「開いたらBGM鳴って良い」）
+  startBgm();
+  document.getElementById('mg-title').addEventListener('pointerdown',function(){if(au&&au.paused)startBgm()},{once:true});
   var snd=document.getElementById('mg-snd');function sv(){var on=true;try{on=localStorage.getItem('tsm_mg_bgm')!=='0'}catch(e){} snd.classList.toggle('off',!on)}
-  sv();snd.onclick=function(){try{localStorage.setItem('tsm_mg_bgm',snd.classList.contains('off')?'1':'0')}catch(e){} sv()};
-  function go(cmd){window.__mgCmd=cmd+':'+ids[0];var el=document.getElementById('mg-title');el.classList.add('hide');setTimeout(function(){el.style.display='none'},400)}
+  sv();snd.onclick=function(e){e.stopPropagation();try{localStorage.setItem('tsm_mg_bgm',snd.classList.contains('off')?'1':'0')}catch(e){} sv();if(bgmOn())startBgm();else if(au)fade(0,600,function(){au.pause()})};
+  function go(cmd){if(au)fade(0,3000,function(){au.pause()});window.__mgCmd=cmd+':'+ids[0];var el=document.getElementById('mg-title');el.classList.add('hide');setTimeout(function(){el.style.display='none'},400)}
   document.getElementById('mg-go').onclick=function(){go('room')};
 })();
 </script>
@@ -236,7 +262,7 @@ body {
 
 		<script src="../../museum/index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"../../museum/index","mainPack":"index.pck","experimentalVK":false,"fileSizes":{"index.pck":12637136,"../../museum/index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"../../museum/index","mainPack":"index.pck","experimentalVK":false,"fileSizes":{"index.pck":13645108,"../../museum/index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
