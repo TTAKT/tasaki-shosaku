@@ -230,17 +230,34 @@ body {
   // 音楽：タイトルでは今夜の一枚の曲（なければ《牽牛》）。ブラウザは人が触るまで鳴らせないので、最初に触れたときに静かに始める
   var MB=['05','08','09','10','11','12','13','34','35','36','37','38','39','42','45','46','52','55','59','66','67','68','69'],OWN=['57','60','65'];
   var hid=ids[0],src=MB.indexOf(hid)>=0?'../../museum/bgm/'+hid+'.ogg':(OWN.indexOf(hid)>=0?'bgm/'+hid+'.ogg':'../../museum/bgm/55.ogg');
-  var au=null,fadeT=0;
+  // 曲はページ（ブラウザ）が鳴らす。タイトルも部屋も遊ぶ画面も同じ仕組み（Godot は window.mgBgm(url) を呼ぶだけ）。
+  // ブラウザが ogg を解くので、Godot の画面とスワイプが止まらない。切り替えは等パワーのクロスフェード（3秒）。
+  // 音量は Web Audio の GainNode で変える（iPhone の Safari は audio.volume を変えられないため）
+  var VOL=0.33,XF=3000,AC=null,TR={},cur='',tick=0;window.__mgTR=TR;
   function bgmOn(){try{return localStorage.getItem('tsm_mg_bgm')!=='0'}catch(e){return true}}
-  // 上げるときは sin、下げるときは cos の形で動かす（部屋の曲と重なって替わるとき、音の強さの合計が変わらない）
-  function fade(to,ms,done){if(!au)return;clearInterval(fadeT);var from=au.volume,t0=Date.now(),up=to>from;fadeT=setInterval(function(){var k=Math.min(1,(Date.now()-t0)/ms),c=up?Math.sin(k*Math.PI/2):1-Math.cos(k*Math.PI/2);au.volume=Math.max(0,Math.min(1,from+(to-from)*c));if(k>=1){clearInterval(fadeT);if(done)done()}},30)}
-  function startBgm(){if(!bgmOn())return;if(!au){au=new Audio(src);au.loop=true;au.volume=0}var pr=au.paused?au.play():null;if(pr&&pr.catch)pr.catch(function(){});fade(0.35,2200)}
-  // 開いたらすぐ鳴らす（アプリでは鳴る）。ブラウザが止めたときだけ、最初に触れたときに鳴らす（12/22 01:12 ユーザー「開いたらBGM鳴って良い」）
+  function ctx(){if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state==='suspended')AC.resume().catch(function(){});return AC}
+  function track(url){var t=TR[url];if(t)return t;var el=new Audio(url);el.loop=true;el.preload='auto';t={el:el,g:null,v:0,from:0,to:0,t0:0};
+    var c=ctx();if(c){try{var src=c.createMediaElementSource(el);t.g=c.createGain();t.g.gain.value=0;src.connect(t.g);t.g.connect(c.destination)}catch(e){t.g=null}}
+    if(!t.g)el.volume=0;TR[url]=t;return t}
+  function setv(t,v){t.v=v;if(t.g)t.g.gain.value=v;else{try{t.el.volume=v}catch(e){}}}
+  function step(){var now=Date.now(),busy=false;for(var u in TR){var t=TR[u];if(t.t0===0)continue;var k=Math.min(1,(now-t.t0)/XF);
+      var v=t.to>t.from?t.from+(t.to-t.from)*Math.sin(k*Math.PI/2):t.to+(t.from-t.to)*Math.cos(k*Math.PI/2);setv(t,v);
+      if(k>=1){t.t0=0;if(t.to===0){t.el.pause()}}else busy=true}
+    if(!busy){clearInterval(tick);tick=0}}
+  function ramp(t,to){t.from=t.v;t.to=to;t.t0=Date.now();if(!tick)tick=setInterval(step,30)}
+  window.mgBgm=function(url){if(url&&!bgmOn())return;if(url===cur&&url)return;cur=url||'';
+    for(var u in TR){if(u!==cur&&TR[u].v>0||u!==cur&&TR[u].t0)ramp(TR[u],0)}
+    if(!cur)return;var t=track(cur);if(t.el.paused){var pr=t.el.play();if(pr&&pr.catch)pr.catch(function(){})}ramp(t,VOL)};
+  function startBgm(){if(bgmOn())window.mgBgm(src)}
+  // 人が触ったら、止められていた音を動かす（ブラウザは人が触るまで音を出せないことがある）
+  function kick(){ctx();var t=TR[cur];if(t&&t.el.paused){var pr=t.el.play();if(pr&&pr.catch)pr.catch(function(){})}}
+  document.addEventListener('pointerdown',kick,true);document.addEventListener('touchend',kick,true);
+  // 開いたらすぐ鳴らす（アプリでは鳴る。ブラウザが止めたときは、最初に触れたときに鳴る）
   startBgm();
-  document.getElementById('mg-title').addEventListener('pointerdown',function(){if(au&&au.paused)startBgm()},{once:true});
-  var snd=document.getElementById('mg-snd');function sv(){var on=true;try{on=localStorage.getItem('tsm_mg_bgm')!=='0'}catch(e){} snd.classList.toggle('off',!on)}
-  sv();snd.onclick=function(e){e.stopPropagation();try{localStorage.setItem('tsm_mg_bgm',snd.classList.contains('off')?'1':'0')}catch(e){} sv();if(bgmOn())startBgm();else if(au)fade(0,600,function(){au.pause()})};
-  function go(cmd){if(au)fade(0,3000,function(){au.pause()});window.__mgCmd=cmd+':'+ids[0];var el=document.getElementById('mg-title');el.classList.add('hide');setTimeout(function(){el.style.display='none'},400)}
+  var snd=document.getElementById('mg-snd');function sv(){snd.classList.toggle('off',!bgmOn())}
+  sv();snd.onclick=function(e){e.stopPropagation();try{localStorage.setItem('tsm_mg_bgm',snd.classList.contains('off')?'1':'0')}catch(e){} sv();if(bgmOn())startBgm();else window.mgBgm('')};
+  // 部屋の曲は Godot が mgBgm で頼む。タイトルの曲はそのまま、部屋の曲と重なって替わる
+  function go(cmd){window.__mgCmd=cmd+':'+ids[0];var el=document.getElementById('mg-title');el.classList.add('hide');setTimeout(function(){el.style.display='none'},400)}
   document.getElementById('mg-go').onclick=function(){go('room')};
 })();
 </script>
@@ -262,7 +279,7 @@ body {
 
 		<script src="../../museum/index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"../../museum/index","mainPack":"index.pck","experimentalVK":false,"fileSizes":{"index.pck":13645108,"../../museum/index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"../../museum/index","mainPack":"index.pck","experimentalVK":false,"fileSizes":{"index.pck":13647012,"../../museum/index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
