@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>ミニゲームテスト｜田﨑昭作 美術館</title><meta name="robots" content="noindex"><meta name="google" content="notranslate"><meta name="theme-color" content="#0F1328">
+		<title>ミニゲームテスト｜田﨑昭作 美術館</title><meta name="robots" content="noindex"><meta name="google" content="notranslate"><meta name="theme-color" content="#0F1328"><meta name="robots" content="noindex"><meta name="google" content="notranslate"><meta name="theme-color" content="#0F1328"><meta name="robots" content="noindex"><meta name="google" content="notranslate"><meta name="theme-color" content="#0F1328">
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -145,7 +145,8 @@ body {
   font-family:"HM",serif;font-weight:800;font-size:38px;line-height:1;letter-spacing:.12em;padding:26px 13px 30px;
   box-shadow:inset 0 0 0 5px #F4ECDB,inset 0 0 0 6px var(--kin),inset 0 0 0 9px #F4ECDB,inset 0 0 0 10px rgba(201,163,90,.6),
     2px 3px 3px rgba(0,0,0,.45),14px 24px 30px rgba(0,0,0,.55);transform:rotate(2deg)}
-#mg-title .seal{position:absolute;right:26px;width:38px;height:38px;color:#F7E9DA;
+#mg-title .seal img{width:100%;height:100%;display:block;border-radius:4px}
+#mg-title .seal{position:absolute;right:24px;width:44px;height:44px;color:#F7E9DA;
   background:radial-gradient(circle at 30% 25%,#CC5A42,#A23524 75%);
   font-family:"HM",serif;font-weight:800;font-size:14px;line-height:15px;display:grid;place-items:center;text-align:center;border-radius:4px;
   box-shadow:inset 0 0 0 2px rgba(247,233,218,.55),1px 2px 3px rgba(0,0,0,.5);transform:rotate(-5deg)}
@@ -174,6 +175,10 @@ body {
 #mg-title .bub.on{opacity:1;transform:none}
 #mg-title .bub::before{content:"";position:absolute;left:-7px;bottom:14px;border:7px solid transparent;border-right-color:#EEE5D2;border-left:0}
 #mg-title.hide{transition:opacity .35s;opacity:0;pointer-events:none}
+.go.wait{opacity:.85;filter:saturate(.7)}
+#mg-dance{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,12,24,.82);z-index:20}
+#mg-dance .dn{width:200px;height:228px;background:url(oni_dance.webp) 0 0/1000% 1000% no-repeat}
+#mg-dance p{color:#EFE7D6;font-family:"HG",sans-serif;font-size:16px;margin-top:10px}
 </style>
 <div id="mg-title" role="dialog" aria-label="タイトル">
   <div class="lamp"></div><div class="grain"></div>
@@ -214,7 +219,7 @@ body {
       if(im.complete)f(); else im.onload=f;});}
   lay(); addEventListener('resize',lay);
   var d=document.createElement('div');d.className='daisen';d.textContent=NAME;t.appendChild(d);
-  var s=document.createElement('div');s.className='seal';s.innerHTML='昭<br>作';t.appendChild(s);
+  var s=document.createElement('div');s.className='seal';s.innerHTML='<img src="lab_mark.png" alt="シルクロード絵解きラボ">';t.appendChild(s);
   // 印は題簽の下端に（字が読み込まれて題簽の長さが決まってから置く）
   function seal(){var b=d.getBoundingClientRect(),tb=t.getBoundingClientRect();s.style.top=(b.bottom-tb.top-10)+'px'}
   requestAnimationFrame(seal); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(seal); addEventListener('resize',seal);
@@ -233,7 +238,9 @@ body {
   // 曲はページ（ブラウザ）が鳴らす。タイトルも部屋も遊ぶ画面も同じ仕組み（Godot は window.mgBgm(url) を呼ぶだけ）。
   // ブラウザが ogg を解くので、Godot の画面とスワイプが止まらない。切り替えは等パワーのクロスフェード（3秒）。
   // 音量は Web Audio の GainNode で変える（iPhone の Safari は audio.volume を変えられないため）
-  var VOL=0.33,XF=3000,AC=null,TR={},cur='',tick=0;window.__mgTR=TR;
+  var VOLB=0.33,VOL=0.33,XF=3000,AC=null,TR={},cur='',tick=0;window.__mgTR=TR;
+  try{var vv=parseFloat(localStorage.getItem('tsm_mg_vol'));if(!isNaN(vv))VOL=VOLB*Math.max(0,Math.min(1,vv))/0.8}catch(e){}
+  window.mgVol=function(v){VOL=VOLB*Math.max(0,Math.min(1,v))/0.8;var t=TR[cur];if(t){t.t0=0;setv(t,VOL)}};
   function bgmOn(){try{return localStorage.getItem('tsm_mg_bgm')!=='0'}catch(e){return true}}
   function ctx(){if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state==='suspended')AC.resume().catch(function(){});return AC}
   function track(url){var t=TR[url];if(t)return t;var el=new Audio(url);el.loop=true;el.preload='auto';t={el:el,g:null,v:0,from:0,to:0,t0:0};
@@ -257,11 +264,23 @@ body {
   var snd=document.getElementById('mg-snd');function sv(){snd.classList.toggle('off',!bgmOn())}
   sv();snd.onclick=function(e){e.stopPropagation();try{localStorage.setItem('tsm_mg_bgm',snd.classList.contains('off')?'1':'0')}catch(e){} sv();if(bgmOn())startBgm();else window.mgBgm('')};
   // 部屋の曲は Godot が mgBgm で頼む。タイトルの曲はそのまま、部屋の曲と重なって替わる
-  function go(cmd){window.__mgCmd=cmd+':'+ids[0];var el=document.getElementById('mg-title');el.classList.add('hide');setTimeout(function(){el.style.display='none'},400)}
+  // 読み込みを待つ間は、鬼っ子が踊る（キャラのチャットの silk_mix のコマを100枚に間引いた写し。12/22 ユーザー「ローディングで踊って」）
+  var DL=null,DT=0;
+  function dance(on){if(on){if(!DL){DL=document.createElement('div');DL.id='mg-dance';DL.innerHTML='<div class="dn"></div><p>館を準備しています…</p>';document.getElementById('mg-title').appendChild(DL)}
+      DL.style.display='flex';var o1=document.getElementById('mg-oni'),b1=document.getElementById('mg-bub');if(o1)o1.style.visibility='hidden';if(b1)b1.style.visibility='hidden';var f=0;clearInterval(DT);DT=setInterval(function(){var d=DL.querySelector('.dn');d.style.backgroundPosition=((f%10)/9*100)+'% '+(Math.floor(f/10)/9*100)+'%';f=(f+1)%100},1000/6)}
+    else if(DL){DL.style.display='none';clearInterval(DT)}}
+  // 押したらすぐ反応する。Godot の読み込みが済んでいなければ、ボタンに進み具合を出して待ち、済んだら消える（12/22 21:50 ユーザー「修復を始めるをタップするのに時間がかかる」）
+  function go(cmd){window.__mgCmd=cmd+':'+ids[0];var el=document.getElementById('mg-title'),b=document.getElementById('mg-go');
+    function hide(){el.classList.add('hide');setTimeout(function(){el.style.display='none'},400)}
+    if(window.__mgReady){hide();return}
+    b.classList.add('wait');dance(true);var w=setInterval(function(){if(window.__mgReady){clearInterval(w);b.textContent='修復をはじめる';b.classList.remove('wait');dance(false);hide();return}
+      var p=window.__mgProg||0;b.textContent=p>0.97?'館の準備中…':'館を読み込み中… '+Math.round(p*100)+'%'},120)}
   document.getElementById('mg-go').onclick=function(){go('room')};
 })();
 </script>
 <!--MG-TITLE-END-->
+
+
 
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
@@ -279,7 +298,7 @@ body {
 
 		<script src="../../museum/index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"../../museum/index","mainPack":"index.pck","experimentalVK":false,"fileSizes":{"index.pck":16756348,"../../museum/index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"../../museum/index","mainPack":"index.pck","experimentalVK":false,"fileSizes":{"index.pck":17544756,"../../museum/index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -370,7 +389,7 @@ const engine = new Engine(GODOT_CONFIG);
 		engine.startGame({
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
-					statusProgress.value = current;
+					statusProgress.value = current; window.__mgProg = current / total; window.__mgProg = current / total; window.__mgProg = current / total;
 					statusProgress.max = total;
 				} else {
 					statusProgress.removeAttribute('value');
