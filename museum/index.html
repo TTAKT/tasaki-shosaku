@@ -113,6 +113,12 @@ body {
 #loader .msg { font-size: 13px; color: #c7b58a; font-family: system-ui, sans-serif; min-height: 1.2em; }
 #loader-bgm { margin-top: 6px; background: transparent; color: #cfc6b4; border: 1px solid #5a5446; border-radius: 16px;
   padding: 6px 16px; font-size: 13px; cursor: pointer; font-family: system-ui, sans-serif; }
+#loader .tips { font: 13px/1.8 system-ui, sans-serif; color: #b8af9e; }
+#loader .who { font: 12px system-ui, sans-serif; color: #a9a294; margin-top: -6px; }
+#status-notice { background: transparent !important; border: 0 !important; color: #efe8d8 !important; font: 15px/1.9 system-ui, sans-serif !important; max-width: 560px; }
+.tsm-btn { display: inline-block; margin: 8px 6px 0; padding: 10px 22px; border-radius: 22px; background: #c9a45c; color: #0c0d13 !important;
+  font: 600 15px system-ui, sans-serif; text-decoration: none; border: 0; cursor: pointer; }
+.tsm-btn.sub { background: transparent; color: #cfc6b4 !important; border: 1px solid #5a5446; font-weight: 400; }
 #loader-bgm.on { color: #0c0d13; background: #c9a45c; border-color: #c9a45c; }
 #status-progress { width: 220px !important; height: 3px !important; margin-top: 4px; accent-color: #c9a45c;
   appearance: none; -webkit-appearance: none; background: #2a2a33; border: 0; border-radius: 2px; }
@@ -136,6 +142,11 @@ body {
 #landing #land-bgm { font: 13px system-ui, sans-serif; padding: 8px 16px; border-radius: 18px; background: transparent; color: #cfc6b4; border: 1px solid #5a5446; cursor: pointer; }
 #landing #land-bgm.on, #landing #land-inv.on { color: #0c0d13; background: #c9a45c; border-color: #c9a45c; }
 #landing #land-inv { font: 13px system-ui, sans-serif; padding: 8px 16px; border-radius: 18px; background: transparent; color: #cfc6b4; border: 1px solid #5a5446; cursor: pointer; }
+#landing .size { font: 13px system-ui, sans-serif; color: #a9a294; }
+#landing .row .wide { flex-basis: 100%; }
+#landing #enter[hidden] { display: none; }
+#landing .nogl { font: 15px/1.9 system-ui, sans-serif; color: #efe8d8; border: 1px solid #5a5446; border-radius: 6px; padding: 14px 18px; }
+#landing .nogl a { color: #d8b56c; }
 #landing .foot { font: 12px system-ui, sans-serif; color: #8d8576; display: flex; gap: 18px; flex-wrap: wrap; }
 #landing .foot a { color: #b8af9e; }
 #landing .foot .ver { color: #8d8576; text-decoration: none; }
@@ -144,7 +155,25 @@ body {
 		
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
-	</head>
+	<script>
+(function () {
+  var list = [], hold = false, C = window.AudioContext || window.webkitAudioContext;
+  if (!C) return;
+  function W(o) {
+    var c = new C(o), res = c.resume; list.push(c);
+    c.addEventListener('statechange', function () { if ((hold || document.hidden) && c.state === 'running') { c.__held = true; c.suspend(); } });   // 窓から窓へ移るとき、遅れて鳴り出さないように
+    // Godot はキーを押すたびに resume を呼ぶので、止めている間は覚えておくだけにする
+    c.resume = function () { if (hold || document.hidden) { c.__held = true; return Promise.resolve(); } return res.apply(c, arguments); };
+    return c;
+  }
+  W.prototype = C.prototype;
+  window.AudioContext = window.webkitAudioContext = W;
+  function apply() { var stop = hold || document.hidden; list.forEach(function (c) { if (stop && c.state === 'running') { c.__held = true; c.suspend(); } else if (!stop && c.__held) { c.__held = false; c.resume(); } }); }
+  window.__tsmAudio = function (on) { hold = !on; apply(); };
+  document.addEventListener('visibilitychange', apply);
+})();
+</script>
+</head>
 	<body>
 <div id="landing">
   <div class="in">
@@ -153,22 +182,25 @@ body {
     <h1 data-ja="田﨑昭作 美術館" data-en="Tasaki Shosaku Museum">田﨑昭作 美術館</h1>
     <p class="lead" data-ja="画家・田﨑昭作の油彩53点を、ブラウザの中の美術館で歩いて見られます。仏陀の生涯と教えを描いた〈釈尊記〉と、シルクロードの土地と人々を描いた〈シルクロード〉。二つの連作を章に分けて展示しています。"
       data-en="Walk through a museum in your browser and see 53 oil paintings by Tasaki Shosaku: the Shakuson-ki series on the life and teaching of the Buddha, and the Silk Road series on its lands and people, shown chapter by chapter."></p>
+    <div class="acts">
+      <button id="enter" type="button">入館する</button>
+      <span class="size" data-ja="約31MBを読み込みます（PC・スマホ対応）" data-en="Loads about 31 MB (PC and smartphone)"></span>
+    </div>
+    <div class="nogl" id="land-nogl" hidden></div>
     <div class="row">
       <span data-ja="<b>歩く</b>床をクリック・タップ" data-en="<b>Walk</b>click or tap the floor"></span>
       <span data-ja="<b>見回す</b>右ドラッグ・指でなぞる" data-en="<b>Look</b>right-drag or swipe"></span>
       <span data-ja="<b>絵を見る</b>絵をクリック・タップ" data-en="<b>Paintings</b>click or tap one"></span>
-      <span data-ja="<b>地図</b>小さな地図を押すと大きく開き、行きたい場所を押すとそこまで移動。金の点を押すと絵の題名" data-en="<b>Map</b>tap the small map to enlarge it, then tap where you want to go; tap a gold dot to see the title"></span>
-      <span data-ja="<b>読み込み</b>約26MB（PC・スマホ対応）" data-en="<b>Download</b>about 26 MB (PC and smartphone)"></span>
+      <span class="wide" data-ja="<b>地図</b>小さな地図を押すと大きく開き、行きたい場所や部屋の名前を押すとそこまで移動。金の点を押すと絵の題名" data-en="<b>Map</b>tap the small map to enlarge it, then tap a place or a room name to go there; tap a gold dot to see the title"></span>
     </div>
     <div class="acts">
-      <button id="enter" type="button" data-ja="入館する" data-en="Enter the museum">入館する</button>
       <button id="land-bgm" type="button"></button>
       <button id="land-inv" type="button"></button>
     </div>
     <div class="foot">
       <a id="land-home" href="../ja/" data-ja="‹ 公式サイトへ戻る" data-en="‹ Back to the official site">‹ 公式サイトへ戻る</a>
       <span>© Tasaki Shosaku Estate</span>
-      <a href="history.html" class="ver">v0.31 <span data-ja="開発履歴" data-en="Version history">開発履歴</span></a>
+      <a href="history.html" class="ver">v0.32 <span data-ja="開発履歴" data-en="Version history">開発履歴</span></a>
       <a class="lsw" id="land-lang" href="#"></a>
     </div>
   </div>
@@ -185,9 +217,11 @@ body {
 		<div id="status">
 			<div id="loader">
 				<img src="loading_guide.webp" alt="">
+				<div class="who" id="loader-who"></div>
 				<div class="ttl">田﨑昭作 美術館</div>
 				<div class="sub">TASAKI SHOSAKU MUSEUM</div>
 				<div class="msg" id="loader-msg">読み込み中… Now loading</div>
+				<div class="tips" id="loader-tips"></div>
 				<button id="loader-bgm" type="button">♪ BGM：オフ　Music: off</button>
 			</div>
 			<img id="status-splash" class="show-image--false fullsize--true use-filter--true" src="index.png" alt="">
@@ -197,7 +231,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"index.pck?v=0.31","experimentalVK":false,"fileSizes":{"index.pck?v=0.31":21845988,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"index.pck?v=0.32","experimentalVK":false,"fileSizes":{"index.pck?v=0.32":21826528,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -244,6 +278,7 @@ const engine = new Engine(GODOT_CONFIG);
 		} else {
 			setStatusNotice('An unknown error occurred.');
 		}
+		if (window.__tsmFail) window.__tsmFail(statusNotice.textContent);
 		setStatusMode('notice');
 		initializing = false;
 	}
@@ -334,7 +369,20 @@ const engine = new Engine(GODOT_CONFIG);
   var lang = (q === 'en' || q === 'ja') ? q : (saved === 'en' || saved === 'ja') ? saved : ((navigator.language || '').toLowerCase().indexOf('ja') === 0 ? 'ja' : 'en');
   var bgm = false; try { bgm = localStorage.getItem('tsm_bgm') === '1'; } catch (e) {}
   var inv = false; try { inv = localStorage.getItem('tsm_invert') === '1'; } catch (e) {}
+  // ?work=13 のように番号つきで来たら、その絵の前から始まる（動画の説明欄や SNS のリンク用）
+  var W = {"01":["此岸彼岸","This Shore, That Shore"],"02":["祝福","Blessing"],"03":["追憶","Reminiscence"],"04":["風神","Fujin the Wind God"],"05":["雷神","Raijin the Thunder God"],"06":["飛天","Flying Celestial (Apsara)"],"07":["シルクロードの乙女","Maiden of the Silk Road"],"08":["オアシス","Oasis"],"09":["チンチャーとスジャター","Chincha and Sujata"],"10":["泉","The Spring"],"11":["泉の門","Gate of the Spring"],"12":["行者","The Ascetic"],"13":["沙州胡人","Central Asians at Shazhou"],"14":["業","Karma"],"15":["四門出遊","The Four Sights (Excursion from the Four Gates)"],"16":["行","Ascetic Practice"],"17":["出城","Departure from the City"],"18":["女の十一面","Eleven-Faced Woman"],"34":["手","Hand"],"35":["仏たち","Buddhas"],"36":["鳥の園","Garden of Birds"],"37":["サマルカンドの女王","The Queen of Samarkand"],"38":["サルタンの夢","The Sultan's Dream"],"39":["不安な期待","Anxious Expectation"],"40":["絹の道","The Silk Road"],"41":["アルハムブラ（赤い城）","Alhambra (Red Castle)"],"42":["創造神","The Creator God"],"43":["シルクロードの記念碑","Monument of the Silk Road"],"44":["シルクロードの姉妹","Sisters of the Silk Road"],"45":["敦煌","Dunhuang"],"46":["嘉峪関","Jiayuguan Pass"],"47":["長安","Chang'an"],"48":["掠奪","Plunder"],"49":["敦煌飛天","Dunhuang Apsaras"],"50":["娘子軍","Women's Army"],"51":["エメラルド寺院","Emerald Temple"],"52":["天山細君","Princess of the Tianshan"],"53":["五比丘尼とマーラ三人娘","Five Bhikkhunis and the Three Daughters of Mara"],"54":["5人の比丘尼","Five Bhikkhunis"],"55":["牽牛（七夕）","Kengyu (Herdsman): Tanabata"],"56":["織姫（七夕）","Orihime (Weaver): Tanabata"],"57":["瑞翔（緞帳のための）","Zuisho (for a Stage Curtain)"],"58":["北から南から","From the North, From the South"],"59":["雨神","Rain God"],"60":["花神","Flower God"],"64":["日神","Sun God"],"65":["月神","Moon God"],"66":["女たちの記念碑","Women's Monument"],"67":["雪神","Snow God"],"68":["霧神","The Mist God"],"69":["飛天・地天","Flying Apsaras and Earth Deities"],"71":["風神（シルクロード）","Wind God (Silk Road, 1988)"],"72":["雷神（シルクロード）","Thunder God (Silk Road, 1988)"]}, wk = new URLSearchParams(location.search).get('work') || '';
+  if (wk.length === 1) wk = '0' + wk;
+  if (!/^\d\d$/.test(wk)) wk = '';
+  var gl = false; try { gl = !!document.createElement('canvas').getContext('webgl2'); } catch (e) {}
   function paint() {
+    var en = document.getElementById('enter');
+    en.textContent = W[wk] ? (lang === 'ja' ? '《' + W[wk][0] + '》の前から入館する' : 'Enter at “' + W[wk][1] + '”') : (lang === 'ja' ? '入館する' : 'Enter the museum');
+    if (!gl) {
+      en.hidden = true; document.querySelector('#landing .size').hidden = true;
+      var ng = document.getElementById('land-nogl'); ng.hidden = false;
+      ng.innerHTML = lang === 'ja' ? 'お使いのブラウザでは、3Dの館を開けません（WebGL 2 が使えない状態です）。ブラウザを新しくするか、別のブラウザ・端末でお試しください。<br><a href="../ja/works.html">作品一覧はこちらで見られます ›</a>'
+        : 'This browser cannot open the 3D museum (WebGL 2 is not available). Please update it, or try another browser or device.<br><a href="../works.html">See the list of paintings ›</a>';
+    }
     document.querySelectorAll('#landing [data-ja]').forEach(function (el) { el.innerHTML = el.getAttribute('data-' + lang); });
     document.getElementById('land-home').href = lang === 'ja' ? '../ja/' : '../';
     document.getElementById('land-lang').textContent = lang === 'ja' ? 'English' : '日本語';
@@ -363,9 +411,33 @@ const engine = new Engine(GODOT_CONFIG);
   document.getElementById('enter').addEventListener('click', function () {
     try { localStorage.setItem('tsm_lang', lang); } catch (e) {}
     document.getElementById('landing').style.display = 'none';
+    window.__tsmLang = lang;
+    document.getElementById('loader-who').textContent = lang === 'ja' ? '《牽牛（七夕）》の絵から来た鬼っ子' : 'A little oni (horned imp) from the painting “Kengyu (Herdsman)”';
+    document.getElementById('loader-tips').innerHTML = lang === 'ja' ? '床を押して歩く ・ なぞって見回す ・ 絵を押して解説' : 'Tap the floor to walk ・ Drag to look ・ Tap a painting to read';
     if (window.__tsmStart) window.__tsmStart();
   });
   paint();
+})();
+</script>
+<script>
+(function () {
+  function ja() { return (window.__tsmLang || document.documentElement.lang || 'ja') === 'ja'; }
+  window.__tsmFail = function (detail) {
+    var l = document.getElementById('loader'); if (l) l.style.display = 'none';
+    var n = document.getElementById('status-notice'); if (!n) return;
+    n.innerHTML = (ja() ? '館を開けませんでした。電波のよい所で、もう一度お試しください。何度も続くときは、別のブラウザ・端末でお試しください。' : 'The museum could not be opened. Please try again on a good connection. If it keeps happening, try another browser or device.')
+      + '<br><button class="tsm-btn" onclick="location.reload()">' + (ja() ? 'もう一度' : 'Try again') + '</button><a class="tsm-btn sub" href="' + (ja() ? '../ja/works.html' : '../works.html') + '">' + (ja() ? '作品一覧を見る' : 'List of paintings') + '</a><div style="font-size:11px;color:#7d7668;margin-top:14px"></div>';
+    n.lastChild.textContent = detail || '';
+  };
+  document.addEventListener('webglcontextlost', function (e) {
+    if (!e.target || e.target.id !== 'canvas') return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (document.getElementById('tsm-lost')) return;
+    var o = document.createElement('div'); o.id = 'tsm-lost';
+    o.style.cssText = 'position:fixed;inset:0;z-index:60;background:rgba(12,13,19,.94);color:#efe8d8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font:15px/1.9 system-ui,sans-serif;text-align:center;padding:24px';
+    o.innerHTML = '<div>' + (ja() ? '画面の表示が止まりました。お手数ですが、もう一度お入りください。' : 'The display has stopped. Please enter the museum again.') + '</div><button class="tsm-btn" onclick="location.reload()">' + (ja() ? 'もう一度入る' : 'Enter again') + '</button>';
+    document.body.appendChild(o);
+  }, true);
 })();
 </script>
 </body>
