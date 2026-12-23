@@ -155,11 +155,26 @@ body {
 #mg-title .ttl{margin:0 0 16px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 #mg-title .ttl b{font-family:"HM",serif;font-weight:800;font-size:28px;line-height:1.2;color:#F6F0E3;letter-spacing:.01em}
 #mg-title .ttl span{font-size:13px;color:rgba(238,229,210,.62)}
-#mg-title .go{display:block;width:100%;height:58px;border:0;border-radius:8px;color:#FBF3E6;
-  background:linear-gradient(180deg,#C9553C,#A63A27);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -2px 0 rgba(0,0,0,.2),0 10px 22px rgba(166,58,39,.38);
-  font-family:"HG",sans-serif;font-weight:700;font-size:17px;letter-spacing:.14em}
-#mg-title .go:active{transform:translateY(1px);filter:brightness(.95)}
+#mg-title .go{position:relative;display:block;width:100%;height:92px;border:0;padding:0;background:none;color:#FBF3E6;
+  font-family:"HG",sans-serif;font-weight:700;font-size:16px;letter-spacing:.12em;perspective:600px}
+/* 館の扉（12/23 19:11「トップページのアイコンは部屋の扉みたいに」）：金の縁の両開きの扉。押すと少し開く */
+#mg-title .go::before{content:"";position:absolute;inset:0;border-radius:46px 46px 6px 6px;
+  background:linear-gradient(180deg,#F3DC9A,#B8963E 30%,#8A6A2A);box-shadow:0 12px 24px rgba(0,0,0,.5)}
+#mg-title .go::after{content:"";position:absolute;inset:5px;border-radius:42px 42px 3px 3px;background:radial-gradient(120% 90% at 50% 100%,#FFE9B0,#E0A050 45%,#3A2410)}
+#mg-title .go i{position:absolute;top:5px;bottom:5px;width:calc(50% - 5px);z-index:1;transition:transform .35s;
+  background:linear-gradient(90deg,#7A2A1C,#B8432F 45%,#93321F);
+  box-shadow:inset 0 0 0 2px rgba(243,220,154,.55),inset 0 0 0 9px rgba(0,0,0,.12),inset 0 0 0 10px rgba(243,220,154,.35)}
+#mg-title .go i.lf{left:5px;border-radius:42px 0 0 3px;transform-origin:left center}
+#mg-title .go i.rt{right:5px;border-radius:0 42px 3px 0;transform-origin:right center}
+#mg-title .go i.lf::after,#mg-title .go i.rt::after{content:"";position:absolute;top:73%;width:9px;height:9px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#FFF3C4,#C9A35A 55%,#6E5220);box-shadow:0 1px 2px rgba(0,0,0,.6)}
+#mg-title .go i.lf::after{right:8px}#mg-title .go i.rt::after{left:8px}
+#mg-title .go span{position:absolute;left:0;right:0;top:45%;transform:translateY(-50%);z-index:2;text-shadow:0 2px 4px rgba(0,0,0,.7);pointer-events:none}
+#mg-title .go:active i.lf{transform:rotateY(-38deg)}
+#mg-title .go:active i.rt{transform:rotateY(38deg)}
+#mg-title .go.wait i.lf{transform:rotateY(-62deg)}
+#mg-title .go.wait i.rt{transform:rotateY(62deg)}
+#mg-title .go.wait span{color:#2A1E05;text-shadow:none}
 #mg-title .row{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
 #mg-title .more{background:none;border:0;color:var(--washi);font-family:"HG",sans-serif;font-weight:700;font-size:14px;padding:10px 0;text-decoration:underline;text-underline-offset:6px;text-decoration-color:rgba(201,163,90,.75)}
 #mg-title .done{font-size:13px;color:rgba(238,229,210,.6)}
@@ -175,7 +190,7 @@ body {
 #mg-title .bub.on{opacity:1;transform:none}
 #mg-title .bub::before{content:"";position:absolute;left:-7px;bottom:14px;border:7px solid transparent;border-right-color:#EEE5D2;border-left:0}
 #mg-title.hide{transition:opacity .35s;opacity:0;pointer-events:none}
-.go.wait{opacity:.85;filter:saturate(.7)}
+
 #mg-dance{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,12,24,.82);z-index:20}
 #mg-dance .dn{width:200px;height:228px;background:url(oni_dance.webp) 0 0/1000% 1000% no-repeat}
 #mg-dance p{color:#EFE7D6;font-family:"HG",sans-serif;font-size:16px;margin-top:10px}
@@ -187,7 +202,7 @@ body {
   <footer>
     <p class="tonight">今夜の一枚</p>
     <p class="ttl"><b id="mg-tt"></b><span id="mg-ty"></span></p>
-    <button class="go" id="mg-go">修復をはじめる</button>
+    <button class="go" id="mg-go" aria-label="修復をはじめる"><i class="lf"></i><i class="rt"></i><span id="mg-go-t">修復をはじめる</span></button>
     <div class="row"><span class="done" id="mg-done"></span></div>
   </footer>
 </div>
@@ -273,8 +288,8 @@ body {
   function go(cmd){window.__mgCmd=cmd+':'+ids[0];var el=document.getElementById('mg-title'),b=document.getElementById('mg-go');
     function hide(){el.classList.add('hide');setTimeout(function(){el.style.display='none'},400)}
     if(window.__mgReady){hide();return}
-    b.classList.add('wait');dance(true);var w=setInterval(function(){if(window.__mgReady){clearInterval(w);b.textContent='修復をはじめる';b.classList.remove('wait');dance(false);hide();return}
-      var p=window.__mgProg||0;b.textContent=p>0.97?'館の準備中…':'館を読み込み中… '+Math.round(p*100)+'%'},120)}
+    b.classList.add('wait');dance(true);var w=setInterval(function(){if(window.__mgReady){clearInterval(w);document.getElementById('mg-go-t').textContent='修復をはじめる';b.classList.remove('wait');dance(false);hide();return}
+      var p=window.__mgProg||0;document.getElementById('mg-go-t').textContent=p>0.97?'館の準備中…':'館を読み込み中… '+Math.round(p*100)+'%'},120)}
   document.getElementById('mg-go').onclick=function(){go('room')};
 })();
 </script>
@@ -296,7 +311,7 @@ body {
 
 		<script src="../../museum/index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"../../museum/index","mainPack":"index.pck?v=1798001951","experimentalVK":false,"fileSizes":{"index.pck":24883388,"../../museum/index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"../../museum/index","mainPack":"index.pck?v=1798026916","experimentalVK":false,"fileSizes":{"index.pck":24963828,"../../museum/index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
