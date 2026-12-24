@@ -116,7 +116,7 @@ body {
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 #mg-title header{position:relative;display:flex;justify-content:space-between;align-items:center;padding:18px 22px 0}
 #mg-title .house{font-family:"HM",serif;font-weight:500;font-size:15px;letter-spacing:.08em;color:rgba(238,229,210,.85)}
-#mg-title .snd{width:40px;height:40px;border-radius:50%;border:1px solid rgba(238,229,210,.28);background:rgba(255,255,255,.04);color:var(--washi);font-size:17px}
+#mg-title .snd{width:40px;height:40px;border-radius:50%;border:1px solid rgba(214,179,107,.55);background:#11142A;padding:0;display:grid;place-items:center}
 #mg-title .snd.off{opacity:.4}
 #mg-title .table{position:relative;flex:1;min-height:0}
 #mg-title .card{position:absolute;left:42%;top:50%;background:#000;border:5px solid #F2ECDF;transform-origin:50% 60%;
@@ -197,7 +197,7 @@ body {
 </style>
 <div id="mg-title" role="dialog" aria-label="タイトル">
   <div class="lamp"></div><div class="grain"></div>
-  <header><span class="house">田﨑昭作 美術館</span><button class="snd" id="mg-snd" aria-label="音楽">♪</button></header>
+  <header><span class="house">田﨑昭作 美術館</span><button class="snd" id="mg-snd" aria-label="音楽"><svg viewBox="0 0 64 64" width="24" height="24" fill="none" stroke="#D6B36B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="21" cy="45.5" rx="6.5" ry="5.2" transform="rotate(-20 21 45.5)"/><ellipse cx="43" cy="41.5" rx="6.5" ry="5.2" transform="rotate(-20 43 41.5)"/><path d="M27.2 43.5V20L49.2 15.5V39.5M27.2 27L49.2 22.5"/></svg></button></header>
   <div class="table" id="mg-table"><div class="oni" id="mg-oni" role="button" aria-label="鬼っ子"></div><div class="bub" id="mg-bub"></div></div>
   <footer>
     <p class="tonight">今夜の一枚</p>
@@ -311,7 +311,7 @@ body {
 
 		<script src="../../museum/index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"../../museum/index","mainPack":"index.pck?v=1798047973","experimentalVK":false,"fileSizes":{"index.pck":12529972,"../../museum/index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"../../museum/index","mainPack":"index.pck?v=1798069644","experimentalVK":false,"fileSizes":{"index.pck":13246584,"../../museum/index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
