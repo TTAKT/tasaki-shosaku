@@ -143,7 +143,7 @@ body {
 #landing .hero { width: 100%; max-height: 36vh; display: block; aspect-ratio: 1.9 / 1; object-fit: cover; }
 #landing .kick { font: 12px system-ui, sans-serif; letter-spacing: .22em; color: #d8b56c; }
 /* 館名：壁に留めた真鍮の切り文字 */
-#landing h1 { margin: -4px 0 6px; font-family: "TSM Title", "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: clamp(34px, 9.4vw, 54px); line-height: 1.25; font-weight: 500; letter-spacing: .08em; color: #d3ab63;
+#landing h1 { margin: -4px 0 6px; font-family: "TSM Title", "Hiragino Mincho ProN", "Yu Mincho", serif; font-size: clamp(34px, 9.4vw, 54px); line-height: 1.25; font-weight: 500; letter-spacing: .08em; word-break: keep-all; color: #d3ab63;
   filter: drop-shadow(0 -.6px 0 #ffefc6) drop-shadow(0 1px 0 #60461c) drop-shadow(0 1px 0 #3f2c0f) drop-shadow(1px 6px 4px rgba(0,0,0,.62)); }
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   #landing h1 span { background: linear-gradient(180deg, rgba(255,240,200,.30) 10%, rgba(255,240,200,.06) 60%, rgba(60,38,8,.12) 92%), #cfa961 url(land_brass.webp) 0 0 / 560px 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
@@ -225,7 +225,7 @@ body {
     <div class="foot">
       <a id="land-home" href="../ja/" data-ja="‹ 公式サイトへ戻る" data-en="‹ Back to the official site">‹ 公式サイトへ戻る</a>
       <span>© Tasaki Shosaku Estate</span>
-      <a href="history.html" class="ver">v0.35 <span data-ja="開発履歴" data-en="Version history">開発履歴</span></a>
+      <a href="history.html" class="ver">v0.36 <span data-ja="開発履歴" data-en="Version history">開発履歴</span></a>
       <a class="lsw" id="land-lang" href="#"></a>
     </div>
   </div>
@@ -256,7 +256,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"index.pck?v=0.35","experimentalVK":false,"fileSizes":{"index.pck?v=0.35":22727536,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"index.pck?v=0.36","experimentalVK":false,"fileSizes":{"index.pck?v=0.36":19181700,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
