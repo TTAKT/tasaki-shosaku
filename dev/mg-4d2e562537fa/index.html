@@ -95,7 +95,50 @@ body {
 
 	</head>
 	<body>
-<!--MG-TITLE-BEGIN--><!-- タイトル画面（HTML。2026-12-21 19:18 ユーザー「複数のえが重なってるような画像」「デザイン性が全くない」）
+<!--MG-TITLE-BEGIN--><script>
+/* クリア時間を自動で送る（開発中だけ。12/25 13:30 ユーザー「これを自動化しておいて」）。
+   ゲームは、手で解いた回の一覧を window.tsmTimes(json) に渡すだけ。ここが TAKT の Google フォームへ送り、表にたまる。
+   FORM が空なら何もしない。送るのはゲームの番号・難しさ・絵の番号・秒・まちがい・ステージ・時刻・指かマウスか、だけ。
+   一度送った回は送らない。電波がなくて送れなかった分は残し、次に解いたとき・開いたとき・つながったとき・30秒後に送り直す */
+(function () {
+  var FORM = { id: '1FAIpQLSf2WpdinU4lS6mM8zoQqm0H-rMc3_PeZrqImEWkgt5kKLE6Iw', entry: '540407099' };   // id＝フォームの公開用の番号（/d/e/ のあと）、entry＝「記録」の欄の番号
+  var KS = 'tsm_mg_sent', KO = 'tsm_mg_send', sent = {}, wait = {}, busy = false, tm = 0;
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  try { JSON.parse(get(KS) || '[]').forEach(function (k) { sent[k] = 1; }); } catch (e) {}
+  function ready() { return !!(FORM.id && FORM.entry); }
+  function on() { return ready() && get(KO) !== '0'; }
+  var hand = window.matchMedia && matchMedia('(pointer:coarse)').matches ? 'touch' : 'mouse';
+  window.tsmTimes = function (json) {
+    if (!ready()) return;
+    var a; try { a = JSON.parse(json); } catch (e) { return; }
+    a.forEach(function (e) {
+      var line = [e.g, e.d | 0, e.w, e.t | 0, e.m | 0, e.s | 0, e.at | 0].join(',');
+      if (!sent[line]) wait[line] = 1;
+    });
+    pump();
+  };
+  window.tsmTimesInfo = function () {   // 「開発」に出す：まだなら空
+    return ready() ? JSON.stringify({ on: on(), sent: Object.keys(sent).length, left: Object.keys(wait).length }) : '';
+  };
+  window.tsmTimesSet = function (v) { put(KO, v ? '1' : '0'); if (v) pump(); };
+  function pump() {
+    var ls = Object.keys(wait).slice(0, 40);
+    if (busy || !on() || !ls.length) return;
+    busy = true; clearTimeout(tm);
+    fetch('https://docs.google.com/forms/d/e/' + FORM.id + '/formResponse', {
+      method: 'POST', mode: 'no-cors', keepalive: true, credentials: 'omit',
+      body: new URLSearchParams([['entry.' + FORM.entry, ls.map(function (l) { return l + ',' + hand; }).join('\n')]])
+    }).then(function () {
+      ls.forEach(function (l) { sent[l] = 1; delete wait[l]; });
+      put(KS, JSON.stringify(Object.keys(sent).slice(-1500)));
+      busy = false; pump();
+    }, function () { busy = false; tm = setTimeout(pump, 30000); });
+  }
+  addEventListener('online', pump);
+})();
+</script>
+<!-- タイトル画面（HTML。2026-12-21 19:18 ユーザー「複数のえが重なってるような画像」「デザイン性が全くない」）
      夜の修復台：藍の台の上に、今夜の一枚を一番上にして数枚の絵が重なる。右に縦書きの題簽（和紙・金の縁）と朱の印。
      ボタンは朱。押すと Godot に知らせて消える（window.__mgCmd）。Godot は裏で読み込む -->
 <style>
@@ -311,7 +354,7 @@ body {
 
 		<script src="../../museum/index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"../../museum/index","mainPack":"index.pck?v=1798170394","experimentalVK":false,"fileSizes":{"index.pck":15361820,"../../museum/index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"../../museum/index","mainPack":"index.pck?v=1798174632","experimentalVK":false,"fileSizes":{"index.pck":15362668,"../../museum/index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
