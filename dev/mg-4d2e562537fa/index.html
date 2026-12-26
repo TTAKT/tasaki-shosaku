@@ -98,7 +98,7 @@ body {
 <!--MG-TITLE-BEGIN--><script>
 /* クリア時間を自動で送る（開発中だけ。12/25 13:30 ユーザー「これを自動化しておいて」）。
    ゲームは、手で解いた回の一覧を window.tsmTimes(json) に渡すだけ。ここが TAKT の Google フォームへ送り、表にたまる。
-   FORM が空なら何もしない。送るのはゲームの番号・難しさ・絵の番号・秒・まちがい・ステージ・時刻・指かマウスか、だけ。
+   FORM が空なら何もしない。送るのはゲームの番号・難しさ・絵の番号・秒・まちがい・ステージ・時刻・指かマウスか・やり直した回数・やり直す前からの通しの秒、だけ。解けずにやめた回は、ゲームの番号の頭に quit: が付く。
    一度送った回は送らない。電波がなくて送れなかった分は残し、次に解いたとき・開いたとき・つながったとき・30秒後に送り直す */
 (function () {
   var FORM = { id: '1FAIpQLSf2WpdinU4lS6mM8zoQqm0H-rMc3_PeZrqImEWkgt5kKLE6Iw', entry: '540407099' };   // id＝フォームの公開用の番号（/d/e/ のあと）、entry＝「記録」の欄の番号
@@ -114,7 +114,7 @@ body {
     var a; try { a = JSON.parse(json); } catch (e) { return; }
     a.forEach(function (e) {
       var line = [e.g, e.d | 0, e.w, e.t | 0, e.m | 0, e.s | 0, e.at | 0].join(',');
-      if (!sent[line]) wait[line] = 1;
+      if (!sent[line]) wait[line] = e.r === undefined ? ',,' : ',' + (e.r | 0) + ',' + (e.a | 0);   // やり直した回数と、通しの秒（前の記録にはない）
     });
     pump();
   };
@@ -128,7 +128,7 @@ body {
     busy = true; clearTimeout(tm);
     fetch('https://docs.google.com/forms/d/e/' + FORM.id + '/formResponse', {
       method: 'POST', mode: 'no-cors', keepalive: true, credentials: 'omit',
-      body: new URLSearchParams([['entry.' + FORM.entry, ls.map(function (l) { return l + ',' + hand; }).join('\n')]])
+      body: new URLSearchParams([['entry.' + FORM.entry, ls.map(function (l) { return l + ',' + hand + wait[l]; }).join('\n')]])
     }).then(function () {
       ls.forEach(function (l) { sent[l] = 1; delete wait[l]; });
       put(KS, JSON.stringify(Object.keys(sent).slice(-1500)));
@@ -160,7 +160,7 @@ body {
 #mg-title header{position:relative;display:flex;justify-content:space-between;align-items:center;padding:18px 22px 0}
 #mg-title .house{font-family:"HM",serif;font-weight:500;font-size:15px;letter-spacing:.08em;color:rgba(238,229,210,.85)}
 #mg-title .snd{width:40px;height:40px;border-radius:50%;border:1px solid rgba(214,179,107,.55);background:#11142A;padding:0;display:grid;place-items:center}
-#mg-title .snd.off{opacity:.4}
+#mg-title .snd .no,#mg-title .snd.off .on{display:none}#mg-title .snd.off .no{display:inline}#mg-title .snd.off svg{opacity:.75}
 #mg-title .table{position:relative;flex:1;min-height:0}
 #mg-title .card{position:absolute;left:42%;top:50%;background:#000;border:5px solid #F2ECDF;transform-origin:50% 60%;
   box-shadow:1px 2px 2px rgba(0,0,0,.55),16px 26px 34px rgba(0,0,0,.6)}
@@ -240,7 +240,7 @@ body {
 </style>
 <div id="mg-title" role="dialog" aria-label="タイトル">
   <div class="lamp"></div><div class="grain"></div>
-  <header><span class="house">田﨑昭作 美術館</span><button class="snd" id="mg-snd" aria-label="音楽"><svg viewBox="0 0 64 64" width="24" height="24" fill="none" stroke="#D6B36B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="21" cy="45.5" rx="6.5" ry="5.2" transform="rotate(-20 21 45.5)"/><ellipse cx="43" cy="41.5" rx="6.5" ry="5.2" transform="rotate(-20 43 41.5)"/><path d="M27.2 43.5V20L49.2 15.5V39.5M27.2 27L49.2 22.5"/></svg></button></header>
+  <header><span class="house">田﨑昭作 美術館</span><button class="snd" id="mg-snd" aria-label="音を止める・鳴らす"><svg viewBox="0 0 64 64" width="25" height="25" fill="none" stroke="#D6B36B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 25.5H19.5L32.5 14.5V49.5L19.5 38.5H11Z"/><path class="on" d="M40.8 25.8A8.5 8.5 0 0 1 40.8 38.2M46.3 19.9A16.5 16.5 0 0 1 46.3 44.1"/><path class="no" d="M40.5 25L54 39M54 25L40.5 39"/></svg></button></header>
   <div class="table" id="mg-table"><div class="oni" id="mg-oni" role="button" aria-label="鬼っ子"></div><div class="bub" id="mg-bub"></div></div>
   <footer>
     <p class="tonight">今夜の一枚</p>
@@ -299,7 +299,10 @@ body {
   var VOLB=0.33,VOL=0.33,XF=3000,AC=null,TR={},cur='',tick=0;window.__mgTR=TR;
   try{var vv=parseFloat(localStorage.getItem('tsm_mg_vol'));if(!isNaN(vv))VOL=VOLB*Math.max(0,Math.min(1,vv))/0.8}catch(e){}
   window.mgVol=function(v){VOL=VOLB*Math.max(0,Math.min(1,v))/0.8;var t=TR[cur];if(t){t.t0=0;setv(t,VOL)}};
-  function bgmOn(){try{return localStorage.getItem('tsm_mg_bgm')!=='0'}catch(e){return true}}
+  // ラッパの印＝曲も効果音もまとめて（tsm_mg_mute）。曲だけ・効果音だけの入り切りは、中の「音の設定」（tsm_mg_bgm・tsm_mg_sfxon）
+  try{if(localStorage.getItem('tsm_mg_mute')===null&&localStorage.getItem('tsm_mg_bgm')==='0'){localStorage.setItem('tsm_mg_mute','1');localStorage.setItem('tsm_mg_bgm','1')}}catch(e){}   // 前の版で ♪ を切っていた人は、止めたまま
+  function muted(){try{return localStorage.getItem('tsm_mg_mute')==='1'}catch(e){return false}}
+  function bgmOn(){try{return !muted()&&localStorage.getItem('tsm_mg_bgm')!=='0'}catch(e){return true}}
   function ctx(){if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state==='suspended')AC.resume().catch(function(){});return AC}
   function track(url){var t=TR[url];if(t)return t;var el=new Audio(url);el.loop=true;el.preload='auto';t={el:el,g:null,v:0,from:0,to:0,t0:0};
     var c=ctx();if(c){try{var src=c.createMediaElementSource(el);t.g=c.createGain();t.g.gain.value=0;src.connect(t.g);t.g.connect(c.destination)}catch(e){t.g=null}}
@@ -319,8 +322,8 @@ body {
   document.addEventListener('pointerdown',kick,true);document.addEventListener('touchend',kick,true);
   // 開いたらすぐ鳴らす（アプリでは鳴る。ブラウザが止めたときは、最初に触れたときに鳴る）
   startBgm();
-  var snd=document.getElementById('mg-snd');function sv(){snd.classList.toggle('off',!bgmOn())}
-  sv();snd.onclick=function(e){e.stopPropagation();try{localStorage.setItem('tsm_mg_bgm',snd.classList.contains('off')?'1':'0')}catch(e){} sv();if(bgmOn())startBgm();else window.mgBgm('')};
+  var snd=document.getElementById('mg-snd');function sv(){snd.classList.toggle('off',muted())}window.mgSnd=sv;
+  sv();snd.onclick=function(e){e.stopPropagation();var on=muted();try{localStorage.setItem('tsm_mg_mute',on?'0':'1');if(on&&localStorage.getItem('tsm_mg_bgm')==='0'&&localStorage.getItem('tsm_mg_sfxon')==='0'){localStorage.setItem('tsm_mg_bgm','1');localStorage.setItem('tsm_mg_sfxon','1')}}catch(e){} sv();if(bgmOn())startBgm();else window.mgBgm('')};
   // 部屋の曲は Godot が mgBgm で頼む。タイトルの曲はそのまま、部屋の曲と重なって替わる
   // 読み込みを待つ間は、鬼っ子が踊る（キャラのチャットの silk_mix のコマを100枚に間引いた写し。12/22 ユーザー「ローディングで踊って」）
   var DL=null,DT=0;
@@ -354,7 +357,7 @@ body {
 
 		<script src="../../museum/index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"../../museum/index","mainPack":"index.pck?v=1798177505","experimentalVK":false,"fileSizes":{"index.pck":15795588,"../../museum/index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"../../museum/index","mainPack":"index.pck?v=1798297981","experimentalVK":false,"fileSizes":{"index.pck":16452588,"../../museum/index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
