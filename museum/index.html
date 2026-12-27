@@ -117,8 +117,18 @@ body {
 #loader .ttl { font-size: 26px; letter-spacing: .12em; }
 #loader .sub { font-size: 13px; letter-spacing: .2em; color: #a9a294; font-family: system-ui, sans-serif; }
 #loader .msg { font-size: 13px; color: #c7b58a; font-family: system-ui, sans-serif; min-height: 1.2em; }
-#loader-bgm { margin-top: 6px; background: transparent; color: #cfc6b4; border: 1px solid #5a5446; border-radius: 16px;
-  padding: 6px 16px; font-size: 13px; cursor: pointer; font-family: system-ui, sans-serif; }
+/* 音の入り切り（2026-12-27 19:10 ユーザー「ローディング中にBGMと効果音のオンオフ表示して」） */
+#loader-snd { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 4px 0 2px; }
+#loader-snd button { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 14px 0 13px; background: rgba(255,255,255,.035); color: #cfc6b4; border: 1px solid #4b463b; border-radius: 22px;
+  font: 14px system-ui, sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+#loader-snd button.on { color: #f3e3bd; border-color: #a98a4c; }
+#loader-snd svg { width: 17px; height: 17px; display: block; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#loader-snd .sw { width: 34px; height: 18px; border-radius: 9px; background: #2b2b33; box-shadow: inset 0 0 0 1px #5a5446; position: relative; transition: background .15s; }
+#loader-snd .sw::after { content: ""; position: absolute; left: 3px; top: 3px; width: 12px; height: 12px; border-radius: 6px; background: #a39c8b; transition: transform .15s, background .15s; }
+#loader-snd .on .sw { background: #c9a45c; box-shadow: none; }
+#loader-snd .on .sw::after { transform: translateX(16px); background: #14151d; }
+#loader-snd .st { min-width: 2em; text-align: left; font-size: 13px; }
+#loader-snd button:focus-visible { outline: 2px solid #ffe7ac; outline-offset: 3px; }
 #loader .tips { font: 13px/1.8 system-ui, sans-serif; color: #b8af9e; }
 #loader .bio { font-size: clamp(14px, 3.8vw, 16px); line-height: 2; color: #e6dfd0; padding: 0 12px; margin: 2px 0; }
 #loader { padding-bottom: 7vh; }
@@ -129,7 +139,6 @@ body {
 .tsm-btn { display: inline-block; margin: 8px 6px 0; padding: 10px 22px; border-radius: 22px; background: #c9a45c; color: #0c0d13 !important;
   font: 600 15px system-ui, sans-serif; text-decoration: none; border: 0; cursor: pointer; }
 .tsm-btn.sub { background: transparent; color: #cfc6b4 !important; border: 1px solid #5a5446; font-weight: 400; }
-#loader-bgm.on { color: #0c0d13; background: #c9a45c; border-color: #c9a45c; }
 /* 割合の棒と数字。transform だけで動かすので、本体の組み立てで画面の処理が止まっている間も進み続ける */
 #status-progress { display: none !important; }
 #loader .msg { display: flex; align-items: center; justify-content: center; line-height: 20px; }
@@ -246,7 +255,7 @@ body {
     <div class="foot">
       <a id="land-home" href="../ja/" data-ja="‹ 公式サイトへ戻る" data-en="‹ Back to the official site">‹ 公式サイトへ戻る</a>
       <span>© Tasaki Shosaku Estate</span>
-      <a href="history.html" class="ver">v0.42 <span data-ja="開発履歴" data-en="Version history">開発履歴</span></a>
+      <a href="history.html" class="ver">v0.43 <span data-ja="開発履歴" data-en="Version history">開発履歴</span></a>
       <a class="lsw" id="land-lang" href="#"></a>
     </div>
   </div>
@@ -282,8 +291,11 @@ document.getElementById('landing').addEventListener('click', function (e) {
 				<div class="bio" id="loader-bio"></div>
 				<div class="msg" id="loader-msg"><span id="loader-txt">読み込み中…</span><span id="loader-num"><i></i></span>%</div>
 				<div id="loader-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+				<div id="loader-snd">
+					<button id="loader-bgm" type="button" role="switch"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.2 15.6V4.4l9-1.9v11.2"/><circle cx="5.1" cy="15.6" r="2.1"/><circle cx="14.1" cy="13.7" r="2.1"/></svg><span class="nm">BGM</span><span class="sw"></span><span class="st"></span></button>
+					<button id="loader-se" type="button" role="switch"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.6 7.6h3l4.4-3.7v12.2l-4.4-3.7h-3z"/><path d="M12.9 7.3a3.9 3.9 0 0 1 0 5.4"/><path d="M15.3 4.9a7.2 7.2 0 0 1 0 10.2"/></svg><span class="nm">効果音</span><span class="sw"></span><span class="st"></span></button>
+				</div>
 				<div class="tips" id="loader-tips"></div>
-				<button id="loader-bgm" type="button">♪ BGM：オフ</button>
 			</div>
 			<img id="status-splash" class="show-image--false fullsize--true use-filter--true" src="index.png" alt="">
 			<progress id="status-progress"></progress>
@@ -292,7 +304,7 @@ document.getElementById('landing').addEventListener('click', function (e) {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"index.pck?v=0.42","experimentalVK":false,"fileSizes":{"index.pck?v=0.42":21469276,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"index.pck?v=0.43","experimentalVK":false,"fileSizes":{"index.pck?v=0.43":21793092,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -396,19 +408,23 @@ const engine = new Engine(GODOT_CONFIG);
 			setTimeout(function () { window.__tsmReady(); }, 20000);
 		}, displayFailureNotice);
 		};
-		window.__tsmReady = function () { window.__tsmReady = function () {}; var hide = function () { setStatusMode('hidden'); }; try { window.__tsmDone(hide); } catch (e) { hide(); } };
+		window.__tsmReady = function () { window.__tsmReady = function () {}; var hide = function () { setStatusMode('hidden'); var c = document.getElementById('canvas'); if (c) c.focus(); }; try { window.__tsmDone(hide); } catch (e) { hide(); } };
 	}
 }());
 		</script>
 	<script>document.getElementById('canvas').addEventListener('contextmenu', function (e) { e.preventDefault(); });</script>
 <script>
 (function () {
-  var b = document.getElementById('loader-bgm');
-  function show(on) { b.classList.toggle('on', on); b.textContent = window.__tsmLang === 'en' ? (on ? '♪ Music: on' : '♪ Music: off') : (on ? '♪ BGM：オン' : '♪ BGM：オフ'); }
-  var on = false;
-  window.__tsmBgmText = function () { try { on = localStorage.getItem('tsm_bgm') === '1'; } catch (e) {} show(on); };   // 玄関で選んだ言葉と入り切りに合わせる
+  // BGM と効果音（足音）は別々に入り切りする。どちらも初めはオフ。前の版で BGM をオンにしていた人は、足音も聞こえていたので、効果音もオンから始める
+  try { if (localStorage.getItem('tsm_se') === null) localStorage.setItem('tsm_se', localStorage.getItem('tsm_bgm') === '1' ? '1' : '0'); } catch (e) {}
+  var L = [['loader-bgm', 'tsm_bgm', 'BGM', 'Music'], ['loader-se', 'tsm_se', '効果音', 'Sound FX']], v = window.__tsmSnd = {};
+  function show(a) {
+    var b = document.getElementById(a[0]), on = !!v[a[1]], en = window.__tsmLang === 'en';
+    b.classList.toggle('on', on); b.setAttribute('aria-checked', on); b.querySelector('.nm').textContent = en ? a[3] : a[2]; b.querySelector('.st').textContent = en ? (on ? 'On' : 'Off') : (on ? 'オン' : 'オフ');
+  }
+  window.__tsmBgmText = function () { L.forEach(function (a) { try { v[a[1]] = localStorage.getItem(a[1]) === '1'; } catch (e) {} show(a); }); };   // 玄関で選んだ言葉と入り切りに合わせる
   window.__tsmBgmText();
-  b.addEventListener('click', function () { on = !on; try { localStorage.setItem('tsm_bgm', on ? '1' : '0'); } catch (e) {} show(on); });
+  L.forEach(function (a) { document.getElementById(a[0]).addEventListener('click', function () { v[a[1]] = !v[a[1]]; try { localStorage.setItem(a[1], v[a[1]] ? '1' : '0'); } catch (e) {} show(a); }); });
 })();
 (function () {
   // 割合は「かかった時間 ÷ 終わるまでの見込み」（2026-12-27 ユーザー「ローディングの増え方が早すぎない?」。前は受け取りだけで80%まで進み、そこで長く止まっていた）
