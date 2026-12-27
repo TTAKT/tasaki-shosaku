@@ -232,7 +232,7 @@ body {
     <div class="foot">
       <a id="land-home" href="../ja/" data-ja="‹ 公式サイトへ戻る" data-en="‹ Back to the official site">‹ 公式サイトへ戻る</a>
       <span>© Tasaki Shosaku Estate</span>
-      <a href="history.html" class="ver">v0.38 <span data-ja="開発履歴" data-en="Version history">開発履歴</span></a>
+      <a href="history.html" class="ver">v0.39 <span data-ja="開発履歴" data-en="Version history">開発履歴</span></a>
       <a class="lsw" id="land-lang" href="#"></a>
     </div>
   </div>
@@ -264,7 +264,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"index.pck?v=0.38","experimentalVK":false,"fileSizes":{"index.pck?v=0.38":19215460,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"index.pck?v=0.39","experimentalVK":false,"fileSizes":{"index.pck?v=0.39":19220772,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -365,9 +365,10 @@ const engine = new Engine(GODOT_CONFIG);
 				}
 			},
 		}).then(() => {
-			setStatusMode('hidden');
+			setTimeout(window.__tsmReady, 20000);
 		}, displayFailureNotice);
 		};
+		window.__tsmReady = function () { setStatusMode('hidden'); };
 	}
 }());
 		</script>
@@ -382,7 +383,7 @@ const engine = new Engine(GODOT_CONFIG);
   b.addEventListener('click', function () { on = !on; try { localStorage.setItem('tsm_bgm', on ? '1' : '0'); } catch (e) {} show(on); });
 })();
 (function () {
-  // 割合は時間に合うように：受け取り（本体と中身）を 0〜85%。受け取りが済むと、本体の翻訳と館の組み立てで画面が数秒止まるので、
+  // 割合は時間に合うように：受け取り（本体と中身）を 0〜75%。受け取りが済むと、本体の翻訳と館の組み立てで画面が数秒止まるので、
   // その前に「館を準備しています」に切り替えておく（前は 97% のまま止まって見えた。2026-12-20 ユーザー「読み込み中と時間対応してなくない」）
   var shown = 0;
   window.__tsmShow = function () {
@@ -390,10 +391,16 @@ const engine = new Engine(GODOT_CONFIG);
     if (!pr || !m || !g || !(g[1] > 0 && g[0] > 0)) return;
     var f = g[0] / g[1];
     var prep = f > 0.97;
-    shown = Math.max(shown, prep ? 90 : Math.floor(f * 85));
+    shown = Math.max(shown, prep ? 80 : Math.floor(f * 75));
     pr.value = shown; pr.max = 100;
     m.textContent = window.__tsmLang === 'en' ? (prep ? 'Preparing the museum… a few seconds' : 'Loading… ' + shown + '%')
       : (prep ? '館を準備しています… 数秒お待ちください' : '読み込み中… ' + shown + '%');
+  };
+  window.__tsmPrep = function (k) {   // 館が部屋を1つずつ描く準備をしている間（80〜100%）
+    var pr = document.getElementById('status-progress'), m = document.getElementById('loader-msg');
+    if (!pr || !m) return;
+    shown = Math.max(shown, 80 + Math.floor(k * 20)); pr.value = shown; pr.max = 100;
+    m.textContent = window.__tsmLang === 'en' ? 'Getting each room ready… ' + shown + '%' : '部屋を一つずつ準備しています… ' + shown + '%';
   };
 })();
 </script>
