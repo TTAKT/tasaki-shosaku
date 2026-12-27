@@ -15,6 +15,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0c0d13">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="昭作美術館">
 
 <meta name="claude:search" content="A walkable 3D museum in the browser: an indigo-walled gallery with oil paintings by Tasaki Shosaku. Click the floor to walk, drag to look around, and click a painting to read about it.">
 		<style>
@@ -165,13 +171,15 @@ body {
 #landing #enter:hover { filter: brightness(1.08); }
 #landing #enter:active { transform: translateY(3px); box-shadow: inset 0 1px 0 #ffeebd, inset 0 -1px 0 #7a5b29, 0 0 0 #2e210c, 0 1px 2px rgba(0,0,0,.6); }
 /* 切り替え：オフは壁に沈んだ受け、オンは真鍮が起き上がる */
-#landing #land-bgm, #landing #land-inv { font: 13px system-ui, sans-serif; padding: 9px 16px; border: 0; border-radius: 4px; color: #d9d1c1; cursor: pointer; background: rgba(6,9,18,.5);
+#landing #land-bgm, #landing #land-inv, #landing #land-app { font: 13px system-ui, sans-serif; padding: 9px 16px; border: 0; border-radius: 4px; color: #d9d1c1; cursor: pointer; background: rgba(6,9,18,.5);
   box-shadow: inset 0 2px 4px rgba(0,0,0,.75), inset 0 0 0 1px rgba(0,0,0,.4), 0 1px 0 rgba(255,226,170,.20); }
 #landing #land-bgm.on, #landing #land-inv.on { color: #2a1d08; background: #c9a45c url(land_brass.webp) 50% 0 / 100% 100%; text-shadow: 0 1px 0 rgba(255,238,196,.6);
   box-shadow: inset 0 1px 0 #ffeebd, inset 0 -1px 0 #7a5b29, 0 2px 0 #2e210c, 0 4px 6px rgba(0,0,0,.45); }
 #landing button:focus-visible, #landing a:focus-visible { outline: 2px solid #ffe7ac; outline-offset: 4px; }
 #landing #land-first { flex-basis: 100%; font: 15px/1.6 system-ui, sans-serif; color: #e3c27a; padding: 9px 0; margin: -4px 0 -6px; text-underline-offset: 4px; text-decoration-color: rgba(227,194,122,.45); }
 #landing #land-first[hidden] { display: none; }
+#landing #land-app[hidden], #landing .howto[hidden] { display: none; }
+#landing .howto { font: 14px/1.9 system-ui, sans-serif; color: #e6dfd0; background: rgba(6,9,18,.5); border-radius: 4px; padding: 12px 16px; }
 #landing .size { font: 13px system-ui, sans-serif; color: #c0b8a8; }
 #landing .row .wide { flex-basis: 100%; }
 #landing #enter[hidden] { display: none; }
@@ -203,6 +211,7 @@ body {
   window.AudioContext = window.webkitAudioContext = W;
   function apply() { var stop = hold || document.hidden; list.forEach(function (c) { if (stop && c.state === 'running') { c.__held = true; c.suspend(); } else if (!stop && c.__held) { c.__held = false; c.resume(); } }); }
   window.__tsmAudio = function (on) { hold = !on; apply(); };
+  window.__tsmWake = function () { list.forEach(function (c) { if (c.state !== 'running') { try { c.resume(); } catch (e) {} } }); };
   document.addEventListener('visibilitychange', apply);
 })();
 </script>
@@ -230,17 +239,23 @@ body {
     <div class="acts">
       <button id="land-bgm" type="button"></button>
       <button id="land-inv" type="button"></button>
+      <button id="land-app" type="button" hidden data-ja="＋ ホーム画面に追加" data-en="+ Add to Home Screen"></button>
     </div>
+    <div class="howto" id="land-howto" hidden data-ja="ブラウザの共有ボタン（四角から上向きの矢印）を押し、「ホーム画面に追加」を選びます。次からは、アイコンを押すと全画面で開きます。手帳の記録とアルバムは、いまのブラウザとは別に、新しく始まります。"
+      data-en="Tap your browser’s Share button (a square with an arrow pointing up), then choose “Add to Home Screen”. Next time, open the museum full screen from its icon. Your notebook and album start fresh there, separate from this browser."></div>
     <div class="foot">
       <a id="land-home" href="../ja/" data-ja="‹ 公式サイトへ戻る" data-en="‹ Back to the official site">‹ 公式サイトへ戻る</a>
       <span>© Tasaki Shosaku Estate</span>
-      <a href="history.html" class="ver">v0.40 <span data-ja="開発履歴" data-en="Version history">開発履歴</span></a>
+      <a href="history.html" class="ver">v0.41 <span data-ja="開発履歴" data-en="Version history">開発履歴</span></a>
       <a class="lsw" id="land-lang" href="#"></a>
     </div>
   </div>
 </div></div>
 <script>
 // 開いてすぐ、部品の読み込みが済む前に押した人：押したことを覚えておき、用意ができたら続ける（前は何も起きなかった。2026-12-27）
+// ホーム画面への追加：Android と PC の Chrome は「追加できる」という知らせが来る。iPhone には知らせがないので、やり方を出す
+addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__tsmDip = e; if (window.__tsmApp) window.__tsmApp(); });
+addEventListener('appinstalled', function () { window.__tsmDip = null; if (window.__tsmApp) window.__tsmApp(); });
 document.getElementById('landing').addEventListener('click', function (e) {
   if (window.__tsmUp) return;
   var b = e.target.closest('#enter,#land-first,#land-bgm,#land-inv,#land-lang');
@@ -277,7 +292,7 @@ document.getElementById('landing').addEventListener('click', function (e) {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"index.pck?v=0.40","experimentalVK":false,"fileSizes":{"index.pck?v=0.40":19321948,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"index.pck?v=0.41","experimentalVK":false,"fileSizes":{"index.pck?v=0.41":20168988,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -435,7 +450,7 @@ const engine = new Engine(GODOT_CONFIG);
   window.__tsmClock = function () { t0 = performance.now(); aim(rest + (known ? 1500 : 5000), known); };   // 「入館する」を押したとき
   window.__tsmShow = function () {
     var g = window.__tsmProg, now = performance.now();
-    if (!t0 || !g || !(g[1] > 0 && g[0] > 0) || tDown) return;
+    if (!t0 || !g || !(g[1] > 0 && g[0] > 0) || tDown || tRoom) return;   // 部屋の準備に入ってから、遅れて届いた受け取りの知らせで戻さない
     var f = g[0] / g[1], el = now - t0;
     if (f > 0.97) say('館を準備しています…', 'Preparing the museum…');
     if (f >= 1) { tDown = now; aim(rest, known); return; }
@@ -449,6 +464,8 @@ const engine = new Engine(GODOT_CONFIG);
   };
   window.__tsmDone = function (then) {   // 終わったら、すぐ100%まで進めて消す
     var now = performance.now(), p = at(now);
+    // 受け取りが済んだ時刻は、ブラウザの通信の記録から（知らせは、画面の処理が止まると遅れて届くため）
+    try { var e = performance.getEntriesByType('resource').filter(function (x) { return /index\.(pck|wasm)/.test(x.name) && x.responseEnd > 0; }).map(function (x) { return x.responseEnd; }); if (e.length) tDown = Math.max(t0, Math.max.apply(null, e)); } catch (e2) {}
     try { if (tDown && tRoom && !document.hidden) localStorage.setItem('tsm_prep', Math.round(now - tDown) + ',' + Math.round(now - tRoom)); } catch (e) {}
     bar.animate([{ transform: 'scaleX(' + p / 100 + ')' }, { transform: 'scaleX(1)' }], { duration: 160, fill: 'forwards' });
     num.animate([{ transform: 'translateY(-' + Math.floor(p) + '%)', easing: 'steps(' + Math.max(1, 99 - Math.floor(p)) + ')' }, { transform: 'translateY(-99%)' }], { duration: 160, fill: 'forwards' });
@@ -534,6 +551,14 @@ const engine = new Engine(GODOT_CONFIG);
     document.getElementById('loader-who').textContent = lang === 'ja' ? '《牽牛（七夕）》の絵から来た鬼っ子' : 'A little oni (horned imp) from the painting “Kengyu (Herdsman)”';
     document.getElementById('loader-tips').innerHTML = lang === 'ja' ? '床を押して歩く ・ なぞって見回す ・ 絵を押して解説' : 'Tap the floor to walk ・ Drag to look ・ Tap a painting to read';
     if (window.__tsmStart) window.__tsmStart();
+  });
+  var alone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  window.__tsmApp = function () { document.getElementById('land-app').hidden = alone || !(window.__tsmDip || ios); };
+  window.__tsmApp();
+  document.getElementById('land-app').addEventListener('click', function () {
+    var d = window.__tsmDip, h = document.getElementById('land-howto');
+    if (d) { window.__tsmDip = null; d.prompt(); d.userChoice.then(function () { window.__tsmApp(); }); } else { h.hidden = !h.hidden; if (!h.hidden) h.scrollIntoView({ block: 'nearest' }); }
   });
   paint();
   window.__tsmUp = true;
