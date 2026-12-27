@@ -124,11 +124,13 @@ body {
   font: 600 15px system-ui, sans-serif; text-decoration: none; border: 0; cursor: pointer; }
 .tsm-btn.sub { background: transparent; color: #cfc6b4 !important; border: 1px solid #5a5446; font-weight: 400; }
 #loader-bgm.on { color: #0c0d13; background: #c9a45c; border-color: #c9a45c; }
-#status-progress { width: 220px !important; height: 3px !important; margin-top: 4px; accent-color: #c9a45c;
-  appearance: none; -webkit-appearance: none; background: #2a2a33; border: 0; border-radius: 2px; }
-#status-progress::-webkit-progress-bar { background: #2a2a33; border-radius: 2px; }
-#status-progress::-webkit-progress-value { background: #c9a45c; border-radius: 2px; }
-#status-progress::-moz-progress-bar { background: #c9a45c; }
+/* 割合の棒と数字。transform だけで動かすので、本体の組み立てで画面の処理が止まっている間も進み続ける */
+#status-progress { display: none !important; }
+#loader .msg { display: flex; align-items: center; justify-content: center; line-height: 20px; }
+#loader-num { display: inline-block; width: 2.3ch; height: 20px; overflow: hidden; margin-left: .6em; font-variant-numeric: tabular-nums; text-align: right; }
+#loader-num i { display: block; font-style: normal; white-space: pre; line-height: 20px; will-change: transform; }
+#loader-bar { width: 220px; height: 3px; background: #2a2a33; border-radius: 2px; overflow: hidden; margin: -4px 0 2px; }
+#loader-bar i { display: block; height: 100%; background: #c9a45c; transform: scaleX(0); transform-origin: 0 50%; will-change: transform; }
 
 /* 玄関：館の入口の壁。藍の漆喰に上から灯りが当たり、額・真鍮の館名・真鍮の板が壁から浮く（素材は tools/make_land.py） */
 @font-face { font-family: "TSM Title"; src: url(land_title.woff2) format("woff2"); font-display: block; }
@@ -232,11 +234,21 @@ body {
     <div class="foot">
       <a id="land-home" href="../ja/" data-ja="‹ 公式サイトへ戻る" data-en="‹ Back to the official site">‹ 公式サイトへ戻る</a>
       <span>© Tasaki Shosaku Estate</span>
-      <a href="history.html" class="ver">v0.39 <span data-ja="開発履歴" data-en="Version history">開発履歴</span></a>
+      <a href="history.html" class="ver">v0.40 <span data-ja="開発履歴" data-en="Version history">開発履歴</span></a>
       <a class="lsw" id="land-lang" href="#"></a>
     </div>
   </div>
 </div></div>
+<script>
+// 開いてすぐ、部品の読み込みが済む前に押した人：押したことを覚えておき、用意ができたら続ける（前は何も起きなかった。2026-12-27）
+document.getElementById('landing').addEventListener('click', function (e) {
+  if (window.__tsmUp) return;
+  var b = e.target.closest('#enter,#land-first,#land-bgm,#land-inv,#land-lang');
+  if (!b) return;
+  e.preventDefault(); window.__tsmEarly = b.id;
+  if (b.id === 'enter') b.style.filter = 'brightness(.8)';
+});
+</script>
 
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
@@ -253,7 +265,8 @@ body {
 				<div class="ttl">田﨑昭作 美術館</div>
 				<div class="sub">TASAKI SHOSAKU MUSEUM</div>
 				<div class="bio" id="loader-bio"></div>
-				<div class="msg" id="loader-msg">読み込み中…</div>
+				<div class="msg" id="loader-msg"><span id="loader-txt">読み込み中…</span><span id="loader-num"><i></i></span>%</div>
+				<div id="loader-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
 				<div class="tips" id="loader-tips"></div>
 				<button id="loader-bgm" type="button">♪ BGM：オフ</button>
 			</div>
@@ -264,7 +277,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"index.pck?v=0.39","experimentalVK":false,"fileSizes":{"index.pck?v=0.39":19220772,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"index.pck?v=0.40","experimentalVK":false,"fileSizes":{"index.pck?v=0.40":19321948,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -365,10 +378,10 @@ const engine = new Engine(GODOT_CONFIG);
 				}
 			},
 		}).then(() => {
-			setTimeout(window.__tsmReady, 20000);
+			setTimeout(function () { window.__tsmReady(); }, 20000);
 		}, displayFailureNotice);
 		};
-		window.__tsmReady = function () { setStatusMode('hidden'); };
+		window.__tsmReady = function () { window.__tsmReady = function () {}; var hide = function () { setStatusMode('hidden'); }; try { window.__tsmDone(hide); } catch (e) { hide(); } };
 	}
 }());
 		</script>
@@ -383,24 +396,63 @@ const engine = new Engine(GODOT_CONFIG);
   b.addEventListener('click', function () { on = !on; try { localStorage.setItem('tsm_bgm', on ? '1' : '0'); } catch (e) {} show(on); });
 })();
 (function () {
-  // 割合は時間に合うように：受け取り（本体と中身）を 0〜75%。受け取りが済むと、本体の翻訳と館の組み立てで画面が数秒止まるので、
-  // その前に「館を準備しています」に切り替えておく（前は 97% のまま止まって見えた。2026-12-20 ユーザー「読み込み中と時間対応してなくない」）
-  var shown = 0;
+  // 割合は「かかった時間 ÷ 終わるまでの見込み」（2026-12-27 ユーザー「ローディングの増え方が早すぎない?」。前は受け取りだけで80%まで進み、そこで長く止まっていた）
+  // 見込み＝受け取りの残り（実際の速さから）＋そのあとの準備。準備の長さは、前の来館でかかった時間を覚えておいて使う
+  // 本体の組み立ての間は画面の処理が止まるので、棒と数字は先の分まで動きを渡しておき（animate）、止まっている間も進める
+  var bar = document.querySelector('#loader-bar i'), num = document.querySelector('#loader-num i'), box = document.getElementById('loader-bar'), txt = document.getElementById('loader-txt');
+  for (var r = [], i = 0; i < 100; i++) r.push(i);
+  num.textContent = r.join('\n');
+  var mob = /Android|iPhone|iPad|Mobile/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) < 900);
+  var rest = mob ? 20000 : 13000, room = mob ? 6000 : 4500, known = false;   // 受け取ったあと館が見えるまで／そのうち部屋の準備（ミリ秒）
+  try { var v = (localStorage.getItem('tsm_prep') || '').split(','); if (v[0] > 800 && v[0] < 90000 && v[1] > 100 && +v[1] < +v[0]) { rest = +v[0]; room = +v[1]; known = true; } } catch (e) {}
+  var t0 = 0, tDown = 0, tRoom = 0, k0 = 0, last = 0, cur = null, seen = null, old = [];
+  function en() { return window.__tsmLang === 'en'; }
+  function say(ja, e) { txt.textContent = en() ? e : ja; }
+  function val(c, now) {
+    if (!c) return 0;
+    var e = now - c.t;
+    return e < c.d1 ? c.p0 + (c.p1 - c.p0) * e / c.d1 : Math.min(99, c.p1 + (99 - c.p1) * Math.min(1, (e - c.d1) / c.d2));
+  }
+  // いま見えている割合。組み直した直後に画面の処理が止まると、画面には組み直す前の動き（seen）が出続けるので、進んでいる方をとる（戻さない）
+  function at(now) { return Math.max(val(cur, now), val(seen, now)); }
+  function aim(left, sure) {   // あと left ミリ秒で終わる見込みで、動きを組み直す。初めての来館は見込みが粗いので、早めに速さを落とす
+    var now = performance.now(), p0 = at(now), p1 = Math.max(p0, sure ? 96 : 84), d1 = Math.max(200, left * (p1 - p0) / Math.max(1, 100 - p0)), d2 = Math.max(sure ? 4000 : 9000, left * (sure ? .5 : 1.2));
+    var c = { t: now, p0: p0, p1: p1, d1: d1, d2: d2 }, was = seen || cur;
+    last = now; seen = was; cur = c;
+    var o = d1 / (d1 + d2), a = Math.floor(p0), b = Math.floor(p1), opt = { duration: d1 + d2, fill: 'both' };
+    var n = [bar.animate([{ transform: 'scaleX(' + p0 / 100 + ')', offset: 0 }, { transform: 'scaleX(' + p1 / 100 + ')', offset: o }, { transform: 'scaleX(.99)', offset: 1 }], opt),
+      num.animate([{ transform: 'translateY(-' + a + '%)', offset: 0, easing: 'steps(' + Math.max(1, b - a) + ')' }, { transform: 'translateY(-' + b + '%)', offset: o, easing: 'steps(' + Math.max(1, 99 - b) + ')' }, { transform: 'translateY(-99%)', offset: 1 }], opt)];
+    n.forEach(function (x) { x.startTime = now; });
+    old.forEach(function (x) { x.cancel(); }); old = n;
+    requestAnimationFrame(function () {
+      if (cur !== c) return;
+      var w = performance.now() - c.t;
+      if (w > 250) { aim(Math.max(300, left - w), sure); return; }   // 止まっていた：見えていた所から組み直す
+      requestAnimationFrame(function () { if (cur === c) seen = null; });
+    });
+    box.setAttribute('aria-valuenow', a);
+  }
+  window.__tsmClock = function () { t0 = performance.now(); aim(rest + (known ? 1500 : 5000), known); };   // 「入館する」を押したとき
   window.__tsmShow = function () {
-    var pr = document.getElementById('status-progress'), m = document.getElementById('loader-msg'), g = window.__tsmProg;
-    if (!pr || !m || !g || !(g[1] > 0 && g[0] > 0)) return;
-    var f = g[0] / g[1];
-    var prep = f > 0.97;
-    shown = Math.max(shown, prep ? 80 : Math.floor(f * 75));
-    pr.value = shown; pr.max = 100;
-    m.textContent = window.__tsmLang === 'en' ? (prep ? 'Preparing the museum… a few seconds' : 'Loading… ' + shown + '%')
-      : (prep ? '館を準備しています… 数秒お待ちください' : '読み込み中… ' + shown + '%');
+    var g = window.__tsmProg, now = performance.now();
+    if (!t0 || !g || !(g[1] > 0 && g[0] > 0) || tDown) return;
+    var f = g[0] / g[1], el = now - t0;
+    if (f > 0.97) say('館を準備しています…', 'Preparing the museum…');
+    if (f >= 1) { tDown = now; aim(rest, known); return; }
+    if (now - last > 500 && f > 0.03) aim(el * (1 - f) / f + rest, known);
   };
-  window.__tsmPrep = function (k) {   // 館が部屋を1つずつ描く準備をしている間（80〜100%）
-    var pr = document.getElementById('status-progress'), m = document.getElementById('loader-msg');
-    if (!pr || !m) return;
-    shown = Math.max(shown, 80 + Math.floor(k * 20)); pr.value = shown; pr.max = 100;
-    m.textContent = window.__tsmLang === 'en' ? 'Getting each room ready… ' + shown + '%' : '部屋を一つずつ準備しています… ' + shown + '%';
+  window.__tsmPrep = function (k) {   // 館が部屋を1つずつ描く準備をしている間（0〜1）
+    var now = performance.now();
+    if (!tRoom) { tRoom = now; k0 = k; say('部屋を一つずつ準備しています…', 'Getting each room ready…'); aim(room, known); return; }
+    // 進んだ部屋の数からの見込みと、前の来館（初めてなら、ふつうの長さ）からの見込みの、長い方に合わせる
+    if (now - last > 500 && k - k0 > 0.2) aim(Math.max(300, (now - tRoom) * (1 - k) / (k - k0), (room - now + tRoom) * (known ? 1 : .8)), known);
+  };
+  window.__tsmDone = function (then) {   // 終わったら、すぐ100%まで進めて消す
+    var now = performance.now(), p = at(now);
+    try { if (tDown && tRoom && !document.hidden) localStorage.setItem('tsm_prep', Math.round(now - tDown) + ',' + Math.round(now - tRoom)); } catch (e) {}
+    bar.animate([{ transform: 'scaleX(' + p / 100 + ')' }, { transform: 'scaleX(1)' }], { duration: 160, fill: 'forwards' });
+    num.animate([{ transform: 'translateY(-' + Math.floor(p) + '%)', easing: 'steps(' + Math.max(1, 99 - Math.floor(p)) + ')' }, { transform: 'translateY(-99%)' }], { duration: 160, fill: 'forwards' });
+    setTimeout(then, 200);
   };
 })();
 </script>
@@ -471,7 +523,8 @@ const engine = new Engine(GODOT_CONFIG);
     window.__tsmBack = back;
     try { sessionStorage.setItem('tsm_in', wk); } catch (e) {}   // この番号ではもう入った。次に読み直したら「つづきから」
     if (!back) { try { sessionStorage.removeItem('tsm_pos'); } catch (e) {} }
-    document.getElementById('loader-msg').textContent = lang === 'ja' ? '読み込み中…' : 'Loading…';
+    document.getElementById('loader-txt').textContent = lang === 'ja' ? '読み込み中…' : 'Loading…';
+    if (window.__tsmClock) window.__tsmClock();
     if (window.__tsmBgmText) window.__tsmBgmText();
     // 待つ間に、だれの館かを3行で（data/bio.json と works.json から。2026-12-27）
     document.getElementById('loader-bio').innerHTML = (lang === 'ja'
@@ -483,6 +536,8 @@ const engine = new Engine(GODOT_CONFIG);
     if (window.__tsmStart) window.__tsmStart();
   });
   paint();
+  window.__tsmUp = true;
+  if (window.__tsmEarly) { document.getElementById('enter').style.filter = ''; document.getElementById(window.__tsmEarly).click(); }
   // 画面が切れて「もう一度入る」を押した人は、玄関を通さずに続きへ
   try { if (sessionStorage.getItem('tsm_go') === '1') { sessionStorage.removeItem('tsm_go'); document.getElementById('enter').click(); } } catch (e) {}
 })();
