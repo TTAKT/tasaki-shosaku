@@ -180,6 +180,9 @@ body {
 #mg-title .pcw{position:absolute;z-index:2;filter:drop-shadow(0 0 .6px rgba(255,246,225,1)) drop-shadow(8px 14px 10px rgba(0,0,0,.65));transform:translate(var(--dx),var(--dy)) rotate(19deg);animation:roll 1.3s .5s cubic-bezier(.2,.8,.2,1) both}
 @keyframes roll{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--dx),var(--dy)) rotate(19deg)}}
 #mg-title .pc{inset:0;background-repeat:no-repeat}
+#mg-title .pcw.prop{filter:drop-shadow(6px 11px 8px rgba(0,0,0,.6));transform:translate(var(--dx),var(--dy)) rotate(var(--rt));animation-name:spill}
+#mg-title .pcw.prop img{width:100%;height:100%;object-fit:contain;display:block}
+@keyframes spill{from{transform:translate(0,0) rotate(0) scale(.5);opacity:0}30%{opacity:1}to{transform:translate(var(--dx),var(--dy)) rotate(var(--rt));opacity:1}}
 /* 題簽：和紙の繊維と、金の二重の線 */
 #mg-title .daisen{position:absolute;right:16px;top:7%;writing-mode:vertical-rl;color:var(--sumi);
   background:
@@ -198,52 +201,24 @@ body {
 #mg-title .ttl{margin:0 0 16px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 #mg-title .ttl b{font-family:"HM",serif;font-weight:800;font-size:28px;line-height:1.2;color:#F6F0E3;letter-spacing:.01em}
 #mg-title .ttl span{font-size:13px;color:rgba(238,229,210,.62)}
-/* 二つの入口（12/27 01:36 ユーザー「トップページの入口を変えたい」）：左＝メインモード（館の赤い両開きの扉）、右＝シンプルモード（和紙と藍の引き戸）。押すと、それぞれの戸が開く */
-#mg-title .doors{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-#mg-title .go{position:relative;display:block;width:100%;height:124px;border:0;padding:0;background:none;color:#FBF3E6;
-  font-family:"HG",sans-serif;font-weight:700;font-size:17px;letter-spacing:.04em;perspective:600px}
-#mg-title .go::before{content:"";position:absolute;inset:0;border-radius:64px 64px 6px 6px;
-  background:linear-gradient(180deg,#F3DC9A,#B8963E 30%,#8A6A2A);box-shadow:0 12px 24px rgba(0,0,0,.5)}
-#mg-title .go::after{content:"";position:absolute;inset:5px;border-radius:60px 60px 3px 3px;background:radial-gradient(120% 90% at 50% 100%,#FFE9B0,#E0A050 45%,#3A2410)}
-#mg-title .go i{position:absolute;top:5px;bottom:5px;width:calc(50% - 5px);z-index:1;transition:transform .35s;
-  background:linear-gradient(90deg,#7A2A1C,#B8432F 45%,#93321F);
-  box-shadow:inset 0 0 0 2px rgba(243,220,154,.55),inset 0 0 0 9px rgba(0,0,0,.12),inset 0 0 0 10px rgba(243,220,154,.35)}
-#mg-title .go i.lf{left:5px;border-radius:60px 0 0 3px;transform-origin:left center}
-#mg-title .go i.rt{right:5px;border-radius:0 60px 3px 0;transform-origin:right center}
-#mg-title .go i.lf::after,#mg-title .go i.rt::after{content:"";position:absolute;top:80%;width:9px;height:9px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#FFF3C4,#C9A35A 55%,#6E5220);box-shadow:0 1px 2px rgba(0,0,0,.6)}
-#mg-title .go i.lf::after{right:8px}#mg-title .go i.rt::after{left:8px}
-#mg-title .go span{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:2;text-shadow:0 2px 4px rgba(0,0,0,.7);pointer-events:none;line-height:1.3}
-#mg-title .go small{display:block;font-size:11px;letter-spacing:.02em;font-weight:500;margin-top:3px;opacity:.92}
-#mg-title .go.mn:active i.lf{transform:rotateY(-38deg)}
-#mg-title .go.mn:active i.rt{transform:rotateY(38deg)}
-#mg-title .go.mn.wait i.lf{transform:rotateY(-62deg)}
-#mg-title .go.mn.wait i.rt{transform:rotateY(62deg)}
-#mg-title .go.wait span{color:#2A1E05;text-shadow:none}
-/* 引き戸：黒い木の枠、和紙の戸、すその藍、丸い引き手 */
-#mg-title .go.sm{color:#1E1B17;overflow:hidden;border-radius:7px;box-shadow:0 12px 24px rgba(0,0,0,.5)}
-#mg-title .go.sm::before{border-radius:7px;background:linear-gradient(180deg,#5A4632,#2E2219 40%,#1D150F);box-shadow:none}
-#mg-title .go.sm::after{border-radius:2px;background:radial-gradient(120% 90% at 50% 60%,#FFF3CF,#F0C983 55%,#8A5A26)}
-#mg-title .go.sm i{overflow:hidden;box-shadow:inset 0 0 0 1.5px #3A2A1C;
-  background:linear-gradient(180deg,rgba(43,58,102,0) 0 76%,#B8432F 76% 77.6%,#2B3A66 77.6% 100%),
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.02 .35' numOctaves='3'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .45  0 0 0 0 .3  0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>"),
-    linear-gradient(180deg,#F7F0E2,#E9DEC7)}
-#mg-title .go.sm i.lf,#mg-title .go.sm i.rt{border-radius:2px}
-#mg-title .go.sm i.lf::after,#mg-title .go.sm i.rt::after{top:62%;width:11px;height:11px;margin-top:0;
-  background:radial-gradient(circle at 50% 50%,#1D150F 38%,#C9A35A 42% 62%,#6E5220 66%);box-shadow:none}
-#mg-title .go.sm span{top:36%;text-shadow:0 0 6px #F4ECDB,0 0 3px #F4ECDB}
-#mg-title .go.sm small{opacity:.8;font-weight:700}
-#mg-title .go.sm:active i.lf{transform:translateX(-22%)}
-#mg-title .go.sm:active i.rt{transform:translateX(22%)}
-#mg-title .go.sm.wait i.lf{transform:translateX(-86%)}
-#mg-title .go.sm.wait i.rt{transform:translateX(86%)}
-#mg-title .go.sm.wait span{top:50%}
+/* 入口（12/27 08:03 ユーザー「メインの入口のアイコンも世界観に不十分」）：夜の館の、灯りのもれる大きな扉。押すと戸が開き、奥に空の額が一つ見える。
+   絵は tools/dev/door.py（Blender で組んで描いたもの。祖父の絵は使っていない）→ door0.webp（閉）・door1.webp（開） */
+#mg-title .go{position:relative;display:block;width:100%;aspect-ratio:342/168;border:0;padding:0;border-radius:10px;overflow:hidden;color:#FBF3E6;
+  background:#0A1026 url(door0.webp) 50% 62%/cover no-repeat;box-shadow:0 0 0 1px rgba(201,163,90,.55),0 14px 28px rgba(0,0,0,.5)}
+#mg-title .go .op{position:absolute;inset:0;background:url(door1.webp) 50% 62%/cover no-repeat;opacity:0;transition:opacity .35s}
+#mg-title .go .gl{position:absolute;left:50%;top:15%;width:7%;height:62%;transform:translateX(-50%);background:radial-gradient(50% 50% at 50% 50%,rgba(255,200,110,.75),rgba(255,180,80,0));mix-blend-mode:screen;animation:leak 4.6s ease-in-out infinite;pointer-events:none}
+@keyframes leak{0%,100%{opacity:.35}50%{opacity:.95}}
+#mg-title .go span{position:absolute;left:0;right:0;bottom:5px;z-index:2;font-family:"HM",serif;font-weight:800;font-size:21px;letter-spacing:.14em;text-indent:.14em;line-height:1.2;
+  text-shadow:0 0 14px rgba(5,8,20,.95),0 2px 4px rgba(0,0,0,.9);pointer-events:none}
+#mg-title .go:active .op{opacity:.55}
+#mg-title .go.wait .op{opacity:1}#mg-title .go.wait .gl{display:none}
+#mg-title .go.wait span{font-family:"HG",sans-serif;font-weight:700;font-size:15px;letter-spacing:.04em}
 #mg-title .row{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
 #mg-title .more{background:none;border:0;color:var(--washi);font-family:"HG",sans-serif;font-weight:700;font-size:14px;padding:10px 0;text-decoration:underline;text-underline-offset:6px;text-decoration-color:rgba(201,163,90,.75)}
 #mg-title .done{font-size:13px;color:rgba(238,229,210,.6)}
 #mg-title button:focus-visible{outline:2px solid var(--kin);outline-offset:3px}
 #mg-title .daisen{white-space:nowrap}
-@media (max-height:700px){#mg-title .daisen{font-size:27px;padding:20px 11px 24px}#mg-title .go{height:104px}}
+@media (max-height:700px){#mg-title .daisen{font-size:27px;padding:20px 11px 24px}#mg-title .go{aspect-ratio:auto;height:138px}}
 @media (prefers-reduced-motion:reduce){#mg-title .card.top,#mg-title .pcw{animation:none}}
 #mg-title .oni{position:absolute;left:6px;bottom:2px;width:120px;height:110px;z-index:5;cursor:pointer;
   background:url(oni_idle.webp) 0 0/3720px 110px no-repeat;animation:oniI 2.58s steps(31) infinite;filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}
@@ -267,9 +242,8 @@ body {
   <footer>
     <p class="tonight">今夜の一枚</p>
     <p class="ttl"><b id="mg-tt"></b><span id="mg-ty"></span></p>
-    <div class="doors"><button class="go mn" id="mg-go"><i class="lf"></i><i class="rt"></i><span>メインモード<small>物語と、六つの部屋</small></span></button>
-    <button class="go sm" id="mg-go2"><i class="lf"></i><i class="rt"></i><span>シンプルモード<small>遊びだけ、すぐに</small></span></button></div>
-    <div class="row"><span class="done" id="mg-done"></span><span class="done">八つの遊び　各1000ステージ</span></div>
+    <button class="go" id="mg-go"><i class="op"></i><i class="gl"></i><span>館に入る</span></button>
+    <div class="row"><span class="done" id="mg-done"></span></div>
   </footer>
 </div>
 <script>
@@ -277,21 +251,32 @@ body {
   var W={"ok": ["02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "17", "18", "34", "35", "36", "37", "38", "39", "41", "42", "43", "44", "45", "46", "47", "49", "51", "52", "53", "54", "55", "56", "57", "58", "59", "60", "64", "65", "66", "67", "68", "69", "71", "72"], "meta": {"01": ["此岸彼岸", 1984], "02": ["祝福", 1986], "03": ["追憶", 1987], "04": ["風神", 1988], "05": ["雷神", 1989], "06": ["飛天", 1990], "07": ["シルクロードの乙女", 1990], "08": ["オアシス", 1991], "09": ["チンチャーとスジャター", 1991], "10": ["泉", 1992], "11": ["泉の門", 1992], "12": ["行者", 1993], "13": ["沙州胡人", 1981], "14": ["業", 1981], "15": ["四門出遊", 1982], "16": ["行", 1978], "17": ["出城", 1979], "18": ["女の十一面", 1980], "34": ["手", 1966], "35": ["仏たち", 1966], "36": ["鳥の園", 1967], "37": ["サマルカンドの女王", 1972], "38": ["サルタンの夢", 1973], "39": ["不安な期待", 1973], "40": ["絹の道", 1974], "41": ["アルハムブラ（赤い城）", 1975], "42": ["創造神", 1976], "43": ["シルクロードの記念碑", 1976], "44": ["シルクロードの姉妹", 1977], "45": ["敦煌", 1982], "46": ["嘉峪関", 1983], "47": ["長安", 1985], "48": ["掠奪", 1985], "49": ["敦煌飛天", 1985], "50": ["娘子軍", 1986], "51": ["エメラルド寺院", 1987], "52": ["天山細君", 1990], "53": ["五比丘尼とマーラ三人娘", 1993], "54": ["5人の比丘尼", 1993], "55": ["牽牛（七夕）", 1994], "56": ["織姫（七夕）", 1995], "57": ["瑞翔（緞帳のための）", 1994], "58": ["北から南から", 1995], "59": ["雨神", 1996], "60": ["花神", 1997], "64": ["日神", 1997], "65": ["月神", 1997], "66": ["女たちの記念碑", 1998], "67": ["雪神", 1998], "68": ["霧神", 1999], "69": ["飛天・地天", 1999], "71": ["風神（シルクロード）", 1988], "72": ["雷神（シルクロード）", 1988]}}, NAME="夜の修復室";
   var day=Math.floor(Date.now()/86400000+9/24), ok=W.ok, n=ok.length;
   var ids=[ok[day%n],ok[(day+7)%n],ok[(day+19)%n],ok[(day+31)%n]];
-  var q=new URLSearchParams(location.search); if(q.get('hero')) ids[0]=q.get('hero');
+  // 開くたびに、八つの遊びの場面が順に替わる（12/27 10:58 ユーザー「他のゲームと開く度にきり替わる様にしよう」）。0＝欠片はめ（今日の絵から一片が外れる）。
+  // 1〜7 は本物の盤の途中を撮った絵（hero/遊び_絵.webp）と、絵の外へこぼれる一つ（…p.webp）。撮り方は tools/dev/t/hero.gd → hero_pack.py
+  // [絵, 絵], こぼれる物の大きさ（絵の短い辺に対して）, 置き場所（絵の幅・高さに対して、まん中）, 傾き
+  var HG=[null,[['11','69'],.44,.90,.95,0],[['08','10'],.46,.86,1.0,5],[['57','52'],.44,.90,.97,0],[['59','11'],.42,.92,.96,9],[['46','57'],.48,.90,1.0,-5],[['69','08'],.42,.86,.90,0],[['13','59'],.52,.86,1.0,-8]];
+  var hn=0;try{hn=parseInt(localStorage.getItem('tsm_mg_hero'))||0;localStorage.setItem('tsm_mg_hero',(hn+1)%16)}catch(e){hn=Math.floor(Math.random()*16)}
+  var hf=hn%8, hr=Math.floor(hn/8)%2;
+  var q=new URLSearchParams(location.search); if(q.get('hero')){hf=0;ids[0]=q.get('hero')} if(q.get('hg')){hf=+q.get('hg').split(':')[0];hr=+(q.get('hg').split(':')[1]||0)}
+  if(hf){ids[0]=HG[hf][0][hr];for(var z=1;z<4;z++)if(ids[z]==ids[0])ids[z]=ok[(day+43)%n]}
   var t=document.getElementById('mg-table'), cls=['top','c1','c2','c3'];
   for(var i=3;i>=0;i--){var c=document.createElement('div');c.className='card '+cls[i];
-    var im=new Image();im.alt='';im.src='w/'+ids[i]+'.jpg';c.appendChild(im);
+    var im=new Image();im.alt='';if(i==0&&hf)im.onerror=function(){hf=0;this.src='w/'+ids[0]+'.jpg';this.onerror=null;lay()};im.src=i==0&&hf?'hero/'+hf+'_'+ids[0]+'.webp':'w/'+ids[i]+'.jpg';c.appendChild(im);
     if(i==0){c.id='mg-top'}
     t.appendChild(c);}
   // ジグソーの1ピースの形（右と下につまみ）
   var PZ="url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'><path d='M0 0H100V34C112 26 126 34 126 50S112 74 100 66V100H66C74 112 66 126 50 126S26 112 34 100H0Z' fill='black'/></svg>\")";
   function piece(c,w,h){var old=c.querySelectorAll('.hole,.pcw');[].forEach.call(old,function(e){e.remove()});
+    if(hf){prop(c,w,h);return}
     var u=Math.min(w,h)*0.30, x=w*0.56, y=h*0.38, S=u*1.4, src=c.querySelector('img').src;
     var hole=document.createElement('div');hole.className='hole';hole.style.cssText='--pz:'+PZ+';left:'+x+'px;top:'+y+'px;width:'+S+'px;height:'+S+'px';
     // ピースは絵の外（台の上、右下）まで転がす
     var pw=document.createElement('div');pw.className='pcw';pw.style.cssText='left:'+x+'px;top:'+y+'px;width:'+S+'px;height:'+S+'px;--dx:'+(w-x-S*0.35)+'px;--dy:'+(h-y+S*0.05)+'px';
     var pc=document.createElement('div');pc.className='pc';pc.style.cssText='--pz:'+PZ+';background-image:url('+src+');background-size:'+w+'px '+h+'px;background-position:'+(-x)+'px '+(-y)+'px';
     pw.appendChild(pc);c.appendChild(hole);c.appendChild(pw);}
+  function prop(c,w,h){var g=HG[hf],S=(w+h)*.46*g[1],x=w*.56,y=h*.42,gx=w>h?g[2]-.13:g[2];   // 絵の中から、台の右下へこぼれる
+    var pw=document.createElement('div');pw.className='pcw prop';pw.style.cssText='left:'+(x-S/2)+'px;top:'+(y-S/2)+'px;width:'+S+'px;height:'+S+'px;--dx:'+(w*gx-x)+'px;--dy:'+(h*g[3]-y)+'px;--rt:'+g[4]+'deg';
+    var im=new Image();im.alt='';im.src='hero/'+hf+'_'+ids[0]+'p.webp';pw.appendChild(im);c.appendChild(pw)}
   function lay(){var r=t.getBoundingClientRect(), base=Math.min(r.width*0.78, r.height*0.70);
     [].forEach.call(t.querySelectorAll('.card'),function(c,k){var im=c.querySelector('img');
       var f=function(){var a=im.naturalWidth/im.naturalHeight||1.3, s=(c.classList.contains('top')?1:0.82)*base;
@@ -304,12 +289,12 @@ body {
   // 印は題簽の下端に（字が読み込まれて題簽の長さが決まってから置く）
   function seal(){var b=d.getBoundingClientRect(),tb=t.getBoundingClientRect();s.style.top=(b.bottom-tb.top-10)+'px'}
   requestAnimationFrame(seal); if(document.fonts&&document.fonts.ready)document.fonts.ready.then(seal); addEventListener('resize',seal);
-  var m=W.meta[ids[0]]||['',''];document.getElementById('mg-tt').textContent='《'+m[0]+'》';document.getElementById('mg-ty').textContent=m[1]+'年';
+  var m=W.meta[ids[0]]||['',''];var tt=document.getElementById('mg-tt');tt.textContent='《'+m[0]+'》';if(m[0].length>8)tt.style.fontSize=Math.max(17,Math.floor(270/(m[0].length+2)))+'px';document.getElementById('mg-ty').textContent=m[1]+'年';
   var done=0;try{done=JSON.parse(localStorage.getItem('tsm_mg_done')||'[]').length}catch(e){}
   document.getElementById('mg-done').textContent='修復済み '+done+' / 48';
   // 鬼っ子：押すと話す（12/22 01:07 ユーザー「トップ画面にもいていいよ」。丁寧語・「ぼく」・からかいは弱く）
-  var LINES=done<48?["いらっしゃいませ。……あ、まだ開館前でした。","今夜の一枚、ぼくも気に入っています。","崩れた絵、直してもらえますか？","わっ。……びっくりしました。","音を止めるなら、右上のラッパです。","遊びだけなら、右の引き戸からどうぞ。"]
-    :["いらっしゃいませ。開館しましたよ。","今夜の一枚、ぼくも気に入っています。","わっ。……びっくりしました。","音を止めるなら、右上のラッパです。","遊びだけなら、右の引き戸からどうぞ。"];
+  var LINES=done<48?["いらっしゃいませ。……あ、まだ開館前でした。","今夜の一枚、ぼくも気に入っています。","崩れた絵、直してもらえますか？","わっ。……びっくりしました。","音を止めるなら、右上のラッパです。"]
+    :["いらっしゃいませ。開館しましたよ。","今夜の一枚、ぼくも気に入っています。","わっ。……びっくりしました。","音を止めるなら、右上のラッパです。"];
   var oni=document.getElementById('mg-oni'),bub=document.getElementById('mg-bub'),li=-1,bt=0;
   oni.onclick=function(e){e.stopPropagation();var i=Math.floor(Math.random()*LINES.length);if(i==li)i=(i+1)%LINES.length;li=i;
     bub.textContent=LINES[i];bub.classList.add('on');clearTimeout(bt);bt=setTimeout(function(){bub.classList.remove('on')},3200);
@@ -358,11 +343,10 @@ body {
   function go(cmd,b){window.__mgCmd=cmd+':'+ids[0];var el=document.getElementById('mg-title'),sp=b.querySelector('span'),was=sp.innerHTML;
     if(el.dataset.busy)return;el.dataset.busy=1;
     function hide(){el.classList.add('hide');setTimeout(function(){el.style.display='none';b.classList.remove('wait');sp.innerHTML=was;delete el.dataset.busy},400)}
-    if(window.__mgReady){b.classList.add('wait');sp.innerHTML='';setTimeout(hide,160);return}
+    if(window.__mgReady){b.classList.add('wait');sp.innerHTML='';setTimeout(hide,420);return}
     b.classList.add('wait');dance(true);var w=setInterval(function(){if(window.__mgReady){clearInterval(w);dance(false);hide();return}
       var p=window.__mgProg||0;sp.innerHTML=p>0.97?'館の準備中…':'読み込み中<br>'+Math.round(p*100)+'%'},120)}
   document.getElementById('mg-go').onclick=function(){go('room',this)};
-  document.getElementById('mg-go2').onclick=function(){go('simple',this)};
 })();
 </script>
 <!--MG-TITLE-END-->
@@ -383,7 +367,7 @@ body {
 
 		<script src="../../museum/index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"../../museum/index","mainPack":"index.pck?v=1798313069","experimentalVK":false,"fileSizes":{"index.pck":16543580,"../../museum/index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"../../museum/index","mainPack":"index.pck?v=1798339085","experimentalVK":false,"fileSizes":{"index.pck":16634724,"../../museum/index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
