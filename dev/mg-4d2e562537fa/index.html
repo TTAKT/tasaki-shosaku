@@ -98,7 +98,7 @@ body {
 <!--MG-TITLE-BEGIN--><script>
 /* クリア時間を自動で送る（開発中だけ。12/25 13:30 ユーザー「これを自動化しておいて」）。
    ゲームは、手で解いた回の一覧を window.tsmTimes(json) に渡すだけ。ここが TAKT の Google フォームへ送り、表にたまる。
-   FORM が空なら何もしない。送るのはゲームの番号・難しさ・絵の番号・秒・まちがい・ステージ・時刻・指かマウスか・やり直した回数・やり直す前からの通しの秒、だけ。解けずにやめた回は、ゲームの番号の頭に quit: が付く。
+   FORM が空なら何もしない。送るのはゲームの番号・難しさ・絵の番号・秒・まちがい・ステージ・時刻・指かマウスか・やり直した回数・やり直す前からの通しの秒・もどした回数、だけ。解けずにやめた回は、ゲームの番号の頭に quit: が付く。
    一度送った回は送らない。電波がなくて送れなかった分は残し、次に解いたとき・開いたとき・つながったとき・30秒後に送り直す */
 (function () {
   var FORM = { id: '1FAIpQLSf2WpdinU4lS6mM8zoQqm0H-rMc3_PeZrqImEWkgt5kKLE6Iw', entry: '540407099' };   // id＝フォームの公開用の番号（/d/e/ のあと）、entry＝「記録」の欄の番号
@@ -114,7 +114,7 @@ body {
     var a; try { a = JSON.parse(json); } catch (e) { return; }
     a.forEach(function (e) {
       var line = [e.g, e.d | 0, e.w, e.t | 0, e.m | 0, e.s | 0, e.at | 0].join(',');
-      if (!sent[line]) wait[line] = e.r === undefined ? ',,' : ',' + (e.r | 0) + ',' + (e.a | 0);   // やり直した回数と、通しの秒（前の記録にはない）
+      if (!sent[line]) wait[line] = e.r === undefined ? ',,' : ',' + (e.r | 0) + ',' + (e.a | 0) + (e.b === undefined ? '' : ',' + (e.b | 0));   // やり直した回数・通しの秒・もどした回数（前の記録にはない）
     });
     pump();
   };
@@ -367,7 +367,7 @@ body {
 
 		<script src="../../museum/index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"../../museum/index","mainPack":"index.pck?v=1798409228","experimentalVK":false,"fileSizes":{"index.pck":16491060,"../../museum/index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"../../museum/index","mainPack":"index.pck?v=1798410010","experimentalVK":false,"fileSizes":{"index.pck":16491044,"../../museum/index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
