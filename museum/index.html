@@ -5,7 +5,7 @@
 <script>
 (function () {
   if (window.__tsmLog) return;
-  var U = 'https://script.google.com/macros/s/AKfycbyfCicKd09fnqCDQGmM84_fcsygDjqMLnEiWlIdLNsirt5kD7QvqM7XXV2gQpaavXvmmA/exec', V = 'v0.44', MAX = 400, D = document, W = window, q = [], n = 0, errs = {}, ne = 0, aw = 0, isAway = false, busy = false;
+  var U = 'https://script.google.com/macros/s/AKfycbyfCicKd09fnqCDQGmM84_fcsygDjqMLnEiWlIdLNsirt5kD7QvqM7XXV2gQpaavXvmmA/exec', V = 'v0.45', MAX = 400, D = document, W = window, q = [], n = 0, errs = {}, ne = 0, aw = 0, isAway = false, busy = false;
   var P = new URLSearchParams(location.search), ua = navigator.userAgent, now = Date.now(), room = '', open_ = '', state = 'front';
   function get(s, k) { try { return W[s].getItem(k); } catch (e) { return null; } }
   function set(s, k, v) { try { if (v === null) W[s].removeItem(k); else W[s].setItem(k, v); } catch (e) {} }
@@ -195,7 +195,10 @@ body {
 }
 		
 /* 読み込み画面（post_export.py） */
-#status { background: #0c0d13 !important; flex-direction: column; }
+/* スマホで上下のバーが隠れると、画面が縦に伸びて、読み込み画面の下から館のボタンが見えていた（2026-12-28）。画面いっぱいに固定し、館の画面は見せてよくなるまで隠す */
+body { background-color: #0c0d13; }
+#status { position: fixed; inset: 0; background: #0c0d13 !important; flex-direction: column; }
+body.tsm-load #canvas { visibility: hidden; }
 #loader { display: flex; flex-direction: column; align-items: center; gap: 14px; color: #efe8d8;
   font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; text-align: center; }
 #loader img { width: 170px; height: auto; image-rendering: auto; }
@@ -216,6 +219,11 @@ body {
 #loader-snd button:focus-visible { outline: 2px solid #ffe7ac; outline-offset: 3px; }
 #loader .tips { font: 13px/1.8 system-ui, sans-serif; color: #b8af9e; }
 #loader .bio { font-size: clamp(14px, 3.8vw, 16px); line-height: 2; color: #e6dfd0; padding: 0 12px; margin: 2px 0; }
+#loader .bio { display: grid; width: 100%; box-sizing: border-box; }
+#loader .bio span { grid-area: 1 / 1; align-self: center; opacity: 0; will-change: opacity; }
+#loader .bio span:first-child { opacity: 1; }
+#status { cursor: default; -webkit-tap-highlight-color: transparent; }
+#loader { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }   /* 押して文を替えるとき、文字が選ばれないように */
 #loader { padding-bottom: 7vh; }
 @media (max-width: 560px) { #loader { gap: 11px; } #loader img { width: 145px; } }
 @media (max-height: 560px) { #loader { gap: 6px; } #loader img { width: 74px; } #loader .bio { font-size: 13px; line-height: 1.7; } #loader .ttl { font-size: 20px; } #loader .sub, #loader .who { display: none; } }
@@ -340,7 +348,7 @@ body {
     <div class="foot">
       <a id="land-home" href="../ja/" data-ja="‹ 公式サイトへ戻る" data-en="‹ Back to the official site">‹ 公式サイトへ戻る</a>
       <span>© Tasaki Shosaku Estate</span>
-      <a href="history.html" class="ver">v0.44 <span data-ja="開発履歴" data-en="Version history">開発履歴</span></a>
+      <a href="history.html" class="ver">v0.45 <span data-ja="開発履歴" data-en="Version history">開発履歴</span></a>
       <a href="records.html" class="ver" data-ja="記録について" data-en="What we record">記録について</a>
       <a class="lsw" id="land-lang" href="#"></a>
     </div>
@@ -390,7 +398,7 @@ document.getElementById('landing').addEventListener('click', function (e) {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"index.pck?v=0.44","experimentalVK":false,"fileSizes":{"index.pck?v=0.44":21799396,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"index.pck?v=0.45","experimentalVK":false,"fileSizes":{"index.pck?v=0.45":21799684,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -479,6 +487,10 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 	} else {
 		window.__tsmStart = function () {
+		document.body.classList.add('tsm-load');   // 館の画面は、見せてよくなるまで隠しておく
+		// 本体（index.wasm）を受け取れない・組み立てられないとき、Godot は失敗を返さず、読み込み画面のまま止まっていた。その知らせを拾って案内を出す（2026-12-28）
+		addEventListener('unhandledrejection', function (e) { var m = String(e.reason && (e.reason.message || e.reason) || ''); var l = document.getElementById('loader'); if (!window.__tsmShown && window.__tsmFail && l && l.style.display !== 'none' && /Failed loading file|WebAssembly|wasm|out of memory|memory access|allocat/i.test(m + ' ' + (e.reason && e.reason.name))) window.__tsmFail(m); });
+		var tick = function () { window.__tsmFrameAt = performance.now(); if (!window.__tsmShown) requestAnimationFrame(tick); }; tick();
 		setStatusMode('progress');
 		engine.startGame({
 			'onProgress': function (current, total) {
@@ -492,11 +504,11 @@ const engine = new Engine(GODOT_CONFIG);
 			},
 		}).then(() => {
 			// 館が部屋の準備を続けている間は待つ（前は20秒で必ず消していたので、とても遅い端末では準備の途中が見えた。2026-12-27）
-			var wait = function () { if (document.hidden || performance.now() - (window.__tsmPrepAt || 0) < 10000) { setTimeout(wait, 3000); return; } if (window.__tsmLog && !window.__tsmShown) __tsmLog.err('ready timeout'); window.__tsmReady(); };
+			var wait = function () { if (document.hidden || performance.now() - (window.__tsmFrameAt || 0) > 5000 || performance.now() - (window.__tsmPrepAt || 0) < 10000) { setTimeout(wait, 3000); return; } if (window.__tsmLog && !window.__tsmShown) __tsmLog.err('ready timeout'); window.__tsmReady(); };
 			setTimeout(wait, 25000);
 		}, displayFailureNotice);
 		};
-		window.__tsmReady = function () { window.__tsmReady = function () {}; window.__tsmShown = 1; var hide = function () { setStatusMode('hidden'); var c = document.getElementById('canvas'); if (c) c.focus(); }; try { window.__tsmDone(hide); } catch (e) { hide(); } };
+		window.__tsmReady = function () { window.__tsmReady = function () {}; window.__tsmShown = 1; var hide = function () { document.body.classList.remove('tsm-load'); setStatusMode('hidden'); var c = document.getElementById('canvas'); if (c) c.focus(); }; try { window.__tsmDone(hide); } catch (e) { hide(); } };
 	}
 }());
 		</script>
@@ -551,6 +563,26 @@ const engine = new Engine(GODOT_CONFIG);
     });
     box.setAttribute('aria-valuenow', a);
   }
+  // 読み込み画面の文：1文ずつ。5秒ごとか、画面を押すと次の文へ。最後まで行ったら、はじめに戻る
+  // 本体の組み立ての間は画面の処理が止まるので、替わる動きは前もって渡しておく（animate）
+  window.__tsmBio = function (list) {
+    var D = 5000, N = list.length, b = document.getElementById('loader-bio'), st = document.getElementById('status');
+    var f = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 350;
+    b.textContent = '';
+    var an = list.map(function (t, i) {
+      var e = document.createElement('span'); e.textContent = t; b.appendChild(e);
+      if (!e.animate || N < 2) { e.style.opacity = i ? 0 : 1; return null; }
+      var T = D * N, a = i * D / T, z = (i + 1) * D / T, d = f / T;   // 前の文が消えてから、次の文が出る
+      var k = i === 0 ? [{ opacity: 1, offset: 0 }, { opacity: 1, offset: z - d }, { opacity: 0, offset: z }, { opacity: 0, offset: 1 - .001 / N }, { opacity: 1, offset: 1 }]
+        : [{ opacity: 0, offset: 0 }, { opacity: 0, offset: a }, { opacity: 1, offset: Math.min(a + d, z - d) }, { opacity: 1, offset: z - d }, { opacity: 0, offset: z }].concat(z < 1 ? [{ opacity: 0, offset: 1 }] : []);
+      return e.animate(k, { duration: T, iterations: Infinity });
+    });
+    st.onclick = function (ev) {
+      if (!an[0] || (ev.target.closest && ev.target.closest('button,a'))) return;
+      var n = (Math.floor(an[0].currentTime / D) + 1) * D;
+      an.forEach(function (x) { x.currentTime = n; });
+    };
+  };
   window.__tsmClock = function () { t0 = performance.now(); aim(rest + (known ? 1500 : 5000), known); };   // 「入館する」を押したとき
   window.__tsmShow = function () {
     var g = window.__tsmProg, now = performance.now();
@@ -649,10 +681,10 @@ const engine = new Engine(GODOT_CONFIG);
     document.getElementById('loader-txt').textContent = lang === 'ja' ? '読み込み中…' : 'Loading…';
     if (window.__tsmClock) window.__tsmClock();
     if (window.__tsmBgmText) window.__tsmBgmText();
-    // 待つ間に、だれの館かを3行で（data/bio.json と works.json から。2026-12-27）
-    document.getElementById('loader-bio').innerHTML = (lang === 'ja'
+    // 待つ間に、だれの館かを（data/bio.json と works.json から。2026-12-27）。1文ずつ、時間かタップで替わる（2026-12-28 21:20 ユーザー）
+    if (window.__tsmBio) window.__tsmBio(lang === 'ja'
       ? ['福岡県八女に生まれた洋画家です。', '掛けてあるのは、1966年から1999年までの絵。', 'いちばん大きな2点は、横が約2.9メートル。']
-      : ['Tasaki was an oil painter born in Yame, Fukuoka, Japan.', 'The paintings here date from 1966 to 1999.', 'His two largest paintings here are 2.9 m (9.5 ft) wide.']).join('<br>');
+      : ['Tasaki was an oil painter born in Yame, Fukuoka, Japan.', 'The paintings here date from 1966 to 1999.', 'His two largest paintings here are 2.9 m (9.5 ft) wide.']);
     if (lang === 'en') { document.querySelector('#loader .ttl').textContent = 'Tasaki Shosaku Museum'; document.querySelector('#loader .sub').textContent = '田﨑昭作 美術館'; }
     document.getElementById('loader-who').textContent = lang === 'ja' ? '《牽牛（七夕）》の絵から来た鬼っ子' : 'A little oni (horned imp) from the painting “Kengyu (Herdsman)”';
     document.getElementById('loader-tips').innerHTML = lang === 'ja' ? '床を押して歩く ・ なぞって見回す ・ 絵を押して解説' : 'Tap the floor to walk ・ Drag to look ・ Tap a painting to read';
