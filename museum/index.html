@@ -5,7 +5,7 @@
 <script>
 (function () {
   if (window.__tsmLog) return;
-  var U = 'https://script.google.com/macros/s/AKfycbyfCicKd09fnqCDQGmM84_fcsygDjqMLnEiWlIdLNsirt5kD7QvqM7XXV2gQpaavXvmmA/exec', V = 'v0.47', MAX = 400, D = document, W = window, q = [], n = 0, errs = {}, ne = 0, aw = 0, isAway = false, busy = false;
+  var U = 'https://script.google.com/macros/s/AKfycbyfCicKd09fnqCDQGmM84_fcsygDjqMLnEiWlIdLNsirt5kD7QvqM7XXV2gQpaavXvmmA/exec', V = 'v0.48', MAX = 400, D = document, W = window, q = [], n = 0, errs = {}, ne = 0, aw = 0, isAway = false, busy = false;
   var P = new URLSearchParams(location.search), ua = navigator.userAgent, now = Date.now(), room = '', open_ = '', state = 'front';
   function get(s, k) { try { return W[s].getItem(k); } catch (e) { return null; } }
   function set(s, k, v) { try { if (v === null) W[s].removeItem(k); else W[s].setItem(k, v); } catch (e) {} }
@@ -348,7 +348,7 @@ body.tsm-load #canvas { visibility: hidden; }
     <div class="foot">
       <a id="land-home" href="../ja/" data-ja="‹ 公式サイトへ戻る" data-en="‹ Back to the official site">‹ 公式サイトへ戻る</a>
       <span>© Tasaki Shosaku Estate</span>
-      <a href="history.html" class="ver">v0.47 <span data-ja="開発履歴" data-en="Version history">開発履歴</span></a>
+      <a href="history.html" class="ver">v0.48 <span data-ja="開発履歴" data-en="Version history">開発履歴</span></a>
       <a href="records.html" class="ver" data-ja="記録について" data-en="What we record">記録について</a>
       <a class="lsw" id="land-lang" href="#"></a>
     </div>
@@ -398,7 +398,7 @@ document.getElementById('landing').addEventListener('click', function (e) {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"index.pck?v=0.47","experimentalVK":false,"fileSizes":{"index.pck?v=0.47":21802756,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"index.pck?v=0.48","experimentalVK":false,"fileSizes":{"index.pck?v=0.48":21837996,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
