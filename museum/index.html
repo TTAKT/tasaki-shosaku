@@ -2,6 +2,91 @@
 <html lang="ja" translate="no" class="notranslate">
 	<head>
 		<meta charset="utf-8">
+<script>
+(function () {
+  if (window.__tsmLog) return;
+  var U = 'https://script.google.com/macros/s/AKfycbyfCicKd09fnqCDQGmM84_fcsygDjqMLnEiWlIdLNsirt5kD7QvqM7XXV2gQpaavXvmmA/exec', V = 'v0.44', MAX = 400, D = document, W = window, q = [], n = 0, errs = {}, ne = 0, aw = 0, isAway = false, busy = false;
+  var P = new URLSearchParams(location.search), ua = navigator.userAgent, now = Date.now(), room = '', open_ = '', state = 'front';
+  function get(s, k) { try { return W[s].getItem(k); } catch (e) { return null; } }
+  function set(s, k, v) { try { if (v === null) W[s].removeItem(k); else W[s].setItem(k, v); } catch (e) {} }
+  if (P.get('staff') === '1') set('localStorage', 'tsm_staff', '1');
+  if (P.get('staff') === '0') set('localStorage', 'tsm_staff', null);
+  var staff = get('localStorage', 'tsm_staff') === '1';
+  var test = W.__tsmLogTest === 1, bot = navigator.webdriver || /bot|crawl|spider|slurp|headless|lighthouse|preview/i.test(ua);
+  function no() { return get('localStorage', 'tsm_nolog') === '1' || (!test && (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || bot || location.hostname !== 'ttakt.github.io')); }
+  var off = no(), was = (get('sessionStorage', 'tsm_sid') || '').split(','), again = /^[a-z0-9]{16}$/.test(was[0]) && now - was[2] < 1800000, sid = '', T0 = now;
+  if (again) { sid = was[0]; T0 = +was[1] || now; } else { for (var c = 'abcdefghijklmnopqrstuvwxyz0123456789', i = 0; i < 16; i++) sid += c[Math.floor(Math.random() * 36)]; }
+  function keep() { if (!off) set('sessionStorage', 'tsm_sid', sid + ',' + T0 + ',' + Date.now()); }
+  keep();
+  function cl(x, m) { return String(x == null ? '' : x).replace(/https?:\/\/[^\s)]*\/([^\s\/?#)]*)[^\s):]*/g, '$1').replace(/[^\w .,:;@|\/()\-+%#\u3040-\u30ff\u4e00-\u9fff]/g, ' ').replace(/ +/g, ' ').trim().slice(0, m || 110); }
+  function stop() { return off || get('localStorage', 'tsm_nolog') === '1'; }   // 途中で「記録を止める」を押した人（戻る・別のタブ）にも、すぐ効くように
+  function a(t, k, v) { if (stop() || (n >= MAX && t !== 'away' && t !== 'err')) return; n++; q.push([Math.max(0, Math.round((Date.now() - T0) / 1000)), t, cl(k), cl(v)]); }
+  // 送る：束に番号を付ける。返事が「だめ」（混んでいる・1分6回を超えた）か、届いたか分からないときは、同じ番号のまま次にもう一度送る（受け口は同じ番号を2度書かない）
+  var pend = null, seq = 0, tries = 0;
+  function post(beacon) {
+    var b = pend, o = { method: 'POST', headers: { 'Content-Type': 'text/plain' }, credentials: 'omit', body: JSON.stringify({ v: sid, ver: V, k: staff ? 1 : 0, n: b.n, lg: b.e }) };
+    if (beacon) { try { if ('keepalive' in Request.prototype) { o.keepalive = true; fetch(U, o).catch(function () {}); } else navigator.sendBeacon(U, new Blob([o.body], { type: 'text/plain' })); } catch (e) {} return; }
+    busy = true;
+    fetch(U, o).then(function (r) { return r.json(); }).then(function (j) { busy = false; if (j.ok || j.reason === 'full') { if (pend === b) { pend = null; tries = 0; } } else throw 0; })
+      .catch(function () { busy = false; if (++tries >= 5 && pend === b) { pend = null; tries = 0; } });
+  }
+  function f(beacon) {
+    if (stop()) { q = []; pend = null; return; }
+    if (!pend && !q.length || busy && beacon !== true) return;
+    keep();
+    if (!pend) pend = { n: Date.now() % 1e9 * 10 + (seq++ % 10), e: q.splice(0, 60) };
+    if (beacon !== true) { post(); return; }
+    for (var i = 0; i < 5 && pend; i++) { post(true); pend = q.length ? { n: Date.now() % 1e9 * 10 + (seq++ % 10), e: q.splice(0, 60) } : null; }
+  }
+  // 画面が見えていた時間
+  var seen = 0, from = D.hidden ? 0 : now;
+  function vis() { return Math.round((seen + (from ? Date.now() - from : 0)) / 1000); }
+  function away() {
+    if (from) { seen += Date.now() - from; from = 0; }
+    if (!isAway && aw < 15) { isAway = true; aw++; a('away', room || state, vis() + '|' + open_); }
+    f(true);
+  }
+  function chg() { if (D.hidden) away(); else { isAway = false; open_ = ''; if (!from) from = Date.now(); } }
+  function late() { D.removeEventListener('visibilitychange', chg); W.removeEventListener('pagehide', away); D.addEventListener('visibilitychange', chg); W.addEventListener('pagehide', away); }
+  late();
+  W.addEventListener('pageshow', function (e) { if (e.persisted) chg(); });
+  setTimeout(f, 10000); setInterval(f, 60000);
+  // 1回の来館のはじめ：端末の種類・OS・ブラウザ・言葉・時刻の地域・画面・どこから・入り方・はじめてか
+  function visit() {
+    var tab = /iPad|Tablet/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || (/Android/.test(ua) && !/Mobile/.test(ua));
+    var dev = tab ? 'tablet' : /Mobile|iPhone|Android/.test(ua) ? 'phone' : 'pc';
+    var os = /iPhone|iPad|iPod/.test(ua) || (tab && /Mac/.test(ua)) ? 'iOS' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /CrOS/.test(ua) ? 'ChromeOS' : /Mac/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'other';
+    var br = /Instagram/.test(ua) ? 'Instagram' : /FBAN|FBAV/.test(ua) ? 'Facebook' : /\bLine\//.test(ua) ? 'LINE' : /TikTok|musical_ly|Bytedance/i.test(ua) ? 'TikTok' : /Twitter/.test(ua) ? 'X app' : /GSA\//.test(ua) ? 'Google app' : /; wv\)/.test(ua) ? 'WebView' : /Edg/.test(ua) ? 'Edge' : /SamsungBrowser/.test(ua) ? 'Samsung' : /OPR\//.test(ua) ? 'Opera' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'other';
+    var h = ''; try { h = new URL(D.referrer).hostname; } catch (e) {}
+    var fr = P.get('from') && /^[a-z0-9_-]{1,16}$/.test(P.get('from')) ? P.get('from') : !D.referrer ? 'direct' : /youtube/.test(h) ? 'youtube' : /instagram/.test(h) ? 'instagram' : /tiktok/.test(h) ? 'tiktok' : /^t\.co$|twitter|(^|\.)x\.com$/.test(h) ? 'x' : /facebook/.test(h) ? 'facebook' : /google/.test(h) ? 'google' : /bing/.test(h) ? 'bing' : /yahoo/.test(h) ? 'yahoo' : /duckduckgo/.test(h) ? 'duckduckgo' : /gicleepod/.test(h) ? 'gicleepod' : /fineartamerica|pixels\.com/.test(h) ? 'faa' : h === location.hostname ? 'site' : h || 'other';
+    var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    var wk = (P.get('work') || '').replace(/\D/g, '').slice(0, 2), alone = navigator.standalone === true || (W.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    a('visit', [dev, os, br, (navigator.language || '').slice(0, 12), tz].join('|'), [screen.width + 'x' + screen.height + '@' + (Math.round((W.devicePixelRatio || 1) * 100) / 100), fr, wk ? 'w' + ('0' + wk).slice(-2) : alone ? 'icon' : 'front', get('localStorage', 'tsm_vid') ? 'back' : 'new'].join('|'));
+  }
+  if (again) a('step', 'reload'); else visit();
+  // うまく動かなかったこと（1回の来館で10種類まで。同じものは1度だけ）
+  function err(k, w) { k = cl(k); if (!k || errs[k] || ne >= 10) return; errs[k] = 1; ne++; a('err', k, w); }
+  W.addEventListener('error', function (e) {
+    var t = e.target;
+    if (t && t !== W && (t.src || t.href)) { if (String(t.src || t.href).indexOf(location.origin) === 0) err('load ' + String(t.src || t.href).split('?')[0].split('/').slice(-2).join('/')); return; }
+    if (/ResizeObserver|^Script error/.test(e.message || '') || /extension:/.test(e.filename || '')) return;
+    err(e.message, String(e.filename || '').split('?')[0].split('/').pop() + ':' + e.lineno);
+  }, true);
+  W.addEventListener('unhandledrejection', function (e) { var r = e.reason; if (r && r.name === 'AbortError') return; err('promise ' + (r && r.message || r)); });
+  var ce = console.error;
+  console.error = function () { try { var m = Array.prototype.map.call(arguments, String).join(' '); if (!/^\s+at:/.test(m)) err('godot ' + m); } catch (e) {} return ce.apply(console, arguments); };
+  D.addEventListener('webglcontextlost', function () { err('gl lost', room || state); }, true);
+  // 玄関と読み込み画面で押したもの、館の上の窓から外へ出たもの
+  D.addEventListener('click', function (e) {
+    if (!e.isTrusted || !e.target.closest) return;
+    var b = e.target.closest('#landing button,#landing a,#loader-snd button'), l = e.target.closest('a[href]');
+    if (b && b.id !== 'enter') a('land', b.id || String(b.getAttribute('href')).split('/').pop());
+    else if (l && l.host && l.host !== location.host) a('link', /youtube/.test(l.host) ? 'youtube' : l.host.replace(/^www\./, ''), 'window');
+  }, true);
+  W.__tsmLog = { a: a, f: f, late: late, err: err, no: no, at: function (r, o) { room = r; open_ = o; }, st: function (s) { state = s; } };
+})();
+</script>
+
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 		<title>田﨑昭作 美術館｜Tasaki Shosaku Museum</title>
 <meta name="google" content="notranslate">
@@ -255,7 +340,8 @@ body {
     <div class="foot">
       <a id="land-home" href="../ja/" data-ja="‹ 公式サイトへ戻る" data-en="‹ Back to the official site">‹ 公式サイトへ戻る</a>
       <span>© Tasaki Shosaku Estate</span>
-      <a href="history.html" class="ver">v0.43 <span data-ja="開発履歴" data-en="Version history">開発履歴</span></a>
+      <a href="history.html" class="ver">v0.44 <span data-ja="開発履歴" data-en="Version history">開発履歴</span></a>
+      <a href="records.html" class="ver" data-ja="記録について" data-en="What we record">記録について</a>
       <a class="lsw" id="land-lang" href="#"></a>
     </div>
   </div>
@@ -304,7 +390,7 @@ document.getElementById('landing').addEventListener('click', function (e) {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"index.pck?v=0.43","experimentalVK":false,"fileSizes":{"index.pck?v=0.43":21793092,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","mainPack":"index.pck?v=0.44","experimentalVK":false,"fileSizes":{"index.pck?v=0.44":21799396,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -405,10 +491,12 @@ const engine = new Engine(GODOT_CONFIG);
 				}
 			},
 		}).then(() => {
-			setTimeout(function () { window.__tsmReady(); }, 20000);
+			// 館が部屋の準備を続けている間は待つ（前は20秒で必ず消していたので、とても遅い端末では準備の途中が見えた。2026-12-27）
+			var wait = function () { if (document.hidden || performance.now() - (window.__tsmPrepAt || 0) < 10000) { setTimeout(wait, 3000); return; } if (window.__tsmLog && !window.__tsmShown) __tsmLog.err('ready timeout'); window.__tsmReady(); };
+			setTimeout(wait, 25000);
 		}, displayFailureNotice);
 		};
-		window.__tsmReady = function () { window.__tsmReady = function () {}; var hide = function () { setStatusMode('hidden'); var c = document.getElementById('canvas'); if (c) c.focus(); }; try { window.__tsmDone(hide); } catch (e) { hide(); } };
+		window.__tsmReady = function () { window.__tsmReady = function () {}; window.__tsmShown = 1; var hide = function () { setStatusMode('hidden'); var c = document.getElementById('canvas'); if (c) c.focus(); }; try { window.__tsmDone(hide); } catch (e) { hide(); } };
 	}
 }());
 		</script>
@@ -473,7 +561,7 @@ const engine = new Engine(GODOT_CONFIG);
     if (now - last > 500 && f > 0.03) aim(el * (1 - f) / f + rest, known);
   };
   window.__tsmPrep = function (k) {   // 館が部屋を1つずつ描く準備をしている間（0〜1）
-    var now = performance.now();
+    var now = window.__tsmPrepAt = performance.now();
     if (!tRoom) { tRoom = now; k0 = k; say('部屋を一つずつ準備しています…', 'Getting each room ready…'); aim(room, known); return; }
     // 進んだ部屋の数からの見込みと、前の来館（初めてなら、ふつうの長さ）からの見込みの、長い方に合わせる
     if (now - last > 500 && k - k0 > 0.2) aim(Math.max(300, (now - tRoom) * (1 - k) / (k - k0), (room - now + tRoom) * (known ? 1 : .8)), known);
@@ -482,6 +570,7 @@ const engine = new Engine(GODOT_CONFIG);
     var now = performance.now(), p = at(now);
     // 受け取りが済んだ時刻は、ブラウザの通信の記録から（知らせは、画面の処理が止まると遅れて届くため）
     try { var e = performance.getEntriesByType('resource').filter(function (x) { return /index\.(pck|wasm)/.test(x.name) && x.responseEnd > 0; }).map(function (x) { return x.responseEnd; }); if (e.length) tDown = Math.max(t0, Math.max.apply(null, e)); } catch (e2) {}
+    if (window.__tsmLog) { __tsmLog.st('museum'); __tsmLog.a('step', 'ready', [now - t0, tDown ? tDown - t0 : 0, tRoom ? tRoom - t0 : 0].map(function (x) { return (x / 1000).toFixed(1); }).join('|')); }   // 押してから：見えるまで｜受け取りまで｜部屋の準備に入るまで（秒）
     try { if (tDown && tRoom && !document.hidden) localStorage.setItem('tsm_prep', Math.round(now - tDown) + ',' + Math.round(now - tRoom)); } catch (e) {}
     bar.animate([{ transform: 'scaleX(' + p / 100 + ')' }, { transform: 'scaleX(1)' }], { duration: 160, fill: 'forwards' });
     num.animate([{ transform: 'translateY(-' + Math.floor(p) + '%)', easing: 'steps(' + Math.max(1, 99 - Math.floor(p)) + ')' }, { transform: 'translateY(-99%)' }], { duration: 160, fill: 'forwards' });
@@ -554,6 +643,7 @@ const engine = new Engine(GODOT_CONFIG);
     document.getElementById('landing').style.display = 'none';
     window.__tsmLang = lang;
     window.__tsmBack = back;
+    if (window.__tsmLog) { __tsmLog.st('load'); __tsmLog.a('step', 'enter', (back ? 'back' : wk ? 'work' : window.__tsmWork ? 'today' : 'front') + '|' + lang); }
     try { sessionStorage.setItem('tsm_in', wk); } catch (e) {}   // この番号ではもう入った。次に読み直したら「つづきから」
     if (!back) { try { sessionStorage.removeItem('tsm_pos'); } catch (e) {} }
     document.getElementById('loader-txt').textContent = lang === 'ja' ? '読み込み中…' : 'Loading…';
@@ -566,7 +656,14 @@ const engine = new Engine(GODOT_CONFIG);
     if (lang === 'en') { document.querySelector('#loader .ttl').textContent = 'Tasaki Shosaku Museum'; document.querySelector('#loader .sub').textContent = '田﨑昭作 美術館'; }
     document.getElementById('loader-who').textContent = lang === 'ja' ? '《牽牛（七夕）》の絵から来た鬼っ子' : 'A little oni (horned imp) from the painting “Kengyu (Herdsman)”';
     document.getElementById('loader-tips').innerHTML = lang === 'ja' ? '床を押して歩く ・ なぞって見回す ・ 絵を押して解説' : 'Tap the floor to walk ・ Drag to look ・ Tap a painting to read';
-    if (window.__tsmStart) window.__tsmStart();
+    if (window.__tsmStart) { try { sessionStorage.removeItem('tsm_rl'); } catch (e) {} window.__tsmStart(); return; }
+    // 本体の部品（index.js）を受け取れなかった：公開先が一時的に返せないことがある。前は黒い画面のまま止まっていた（2026-12-27）
+    var sb = document.getElementById('status'); if (sb) sb.style.visibility = 'visible';   // 読み込み画面を出したまま、読み直しを待つ
+    if (typeof Engine !== 'undefined') { setTimeout(function () { if (window.__tsmFail) window.__tsmFail('WebGL 2', true); }, 300); return; }   // 部品は届いている＝3D が使えない
+    var rl = 9; try { rl = +(sessionStorage.getItem('tsm_rl') || 0); sessionStorage.setItem('tsm_rl', rl + 1); } catch (e) {}
+    if (rl < 2) { try { sessionStorage.setItem('tsm_go', '1'); if (window.__tsmWork) sessionStorage.setItem('tsm_gw', window.__tsmWork); } catch (e) {} setTimeout(function () { location.reload(); }, 1500 + rl * 2500); return; }
+    try { sessionStorage.removeItem('tsm_rl'); } catch (e) {}
+    setTimeout(function () { if (window.__tsmFail) window.__tsmFail('index.js'); }, 300);   // 自動で入り直したときは、案内の部品がまだ読まれていない
   });
   var alone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
   var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -574,22 +671,24 @@ const engine = new Engine(GODOT_CONFIG);
   window.__tsmApp();
   document.getElementById('land-app').addEventListener('click', function () {
     var d = window.__tsmDip, h = document.getElementById('land-howto');
-    if (d) { window.__tsmDip = null; d.prompt(); d.userChoice.then(function () { window.__tsmApp(); }); } else { h.hidden = !h.hidden; if (!h.hidden) h.scrollIntoView({ block: 'nearest' }); }
+    if (d) { window.__tsmDip = null; d.prompt(); d.userChoice.then(function (c) { if (window.__tsmLog) __tsmLog.a('use', 'app', c && c.outcome); window.__tsmApp(); }); } else { h.hidden = !h.hidden; if (!h.hidden) h.scrollIntoView({ block: 'nearest' }); }
   });
   paint();
   window.__tsmUp = true;
   if (window.__tsmEarly) { document.getElementById('enter').style.filter = ''; document.getElementById(window.__tsmEarly).click(); }
   // 画面が切れて「もう一度入る」を押した人は、玄関を通さずに続きへ
-  try { if (sessionStorage.getItem('tsm_go') === '1') { sessionStorage.removeItem('tsm_go'); document.getElementById('enter').click(); } } catch (e) {}
+  try { if (sessionStorage.getItem('tsm_go') === '1') { sessionStorage.removeItem('tsm_go'); var gw = sessionStorage.getItem('tsm_gw'); if (gw) { window.__tsmWork = gw; sessionStorage.removeItem('tsm_gw'); } document.getElementById('enter').click(); } } catch (e) {}
 })();
 </script>
 <script>
 (function () {
   function ja() { return (window.__tsmLang || document.documentElement.lang || 'ja') === 'ja'; }
-  window.__tsmFail = function (detail) {
+  window.__tsmFail = function (detail, nogl) {
+    if (window.__tsmLog) __tsmLog.err('open failed ' + (detail || ''));
     var l = document.getElementById('loader'); if (l) l.style.display = 'none';
     var n = document.getElementById('status-notice'); if (!n) return;
-    n.innerHTML = (ja() ? '館を開けませんでした。電波のよい所で、もう一度お試しください。何度も続くときは、別のブラウザ・端末でお試しください。' : 'The museum could not be opened. Please try again on a good connection. If it keeps happening, try another browser or device.')
+    n.style.display = 'block'; document.getElementById('status').style.visibility = 'visible';
+    n.innerHTML = (nogl ? (ja() ? '3Dの表示が使えない状態です（WebGL 2）。ブラウザを開き直すか、別のブラウザ・端末でお試しください。' : 'The 3D display (WebGL 2) is not available right now. Please restart your browser, or try another browser or device.') : ja() ? '館を開けませんでした。電波のよい所で、もう一度お試しください。何度も続くときは、別のブラウザ・端末でお試しください。' : 'The museum could not be opened. Please try again on a good connection. If it keeps happening, try another browser or device.')
       + '<br><button class="tsm-btn" onclick="location.reload()">' + (ja() ? 'もう一度' : 'Try again') + '</button><a class="tsm-btn sub" href="' + (ja() ? '../ja/works.html' : '../works.html') + '">' + (ja() ? '作品一覧を見る' : 'List of paintings') + '</a><div style="font-size:11px;color:#7d7668;margin-top:14px"></div>';
     n.lastChild.textContent = detail || '';
   };

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja" translate="no"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google" content="notranslate"><meta name="robots" content="noindex">
+<title>記録について｜田﨑昭作 美術館 / What we record</title>
+<style>
+body{margin:0;background:#0c0d13;color:#d9d1c1;font:14px/1.75 system-ui,sans-serif}
+.in{max-width:720px;margin:0 auto;padding:28px 20px 48px}
+h1{font:500 22px "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",Georgia,serif;letter-spacing:.06em;color:#efe8d8;margin:0 0 4px}
+.sub{color:#8d8576;font-size:12px;margin-bottom:22px}
+ol{list-style:none;margin:0;padding:0;border-top:1px solid #2a2a33}
+li{display:grid;grid-template-columns:62px 92px 1fr;gap:8px;padding:9px 0;border-bottom:1px solid #2a2a33}
+.v{color:#c9a45c;font-weight:600}.d{color:#8d8576;font-size:12px;padding-top:2px}
+.en{display:block;color:#8d8576;font-size:12px}
+a{color:#c9a45c}.foot{margin-top:22px;font-size:12px}
+@media (max-width:520px){li{grid-template-columns:52px 1fr}.d{grid-column:2}.t{grid-column:1/-1}}
+
+h2{font:500 16px "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",Georgia,serif;color:#efe8d8;margin:26px 0 4px}
+ul{margin:4px 0;padding-left:1.3em}li{display:list-item;border:0;padding:2px 0}p{margin:6px 0}
+button{font:inherit;color:#1e1b18;background:#c9a45c;border:0;border-radius:4px;padding:10px 18px;margin:8px 0;cursor:pointer}
+button.off{background:transparent;color:#d9d1c1;border:1px solid #8a7a5c}
+section[lang=en]{margin-top:36px;padding-top:8px;border-top:1px solid #2a2a33}
+</style></head><body><div class="in">
+<section lang="ja">
+<h1>記録について</h1>
+<p>使いにくい所や不具合を見つけて館を直すために、次のことを記録しています。</p>
+<h2>記録するもの</h2>
+<ul>
+<li>端末の種類、OS とブラウザの名前、画面の大きさ、言葉、時刻の地域（例：Asia/Tokyo）、来た元のサイトやリンク、はじめての来館かどうか</li>
+<li>館でのこと：いた部屋と時間、歩いた床、開いた絵と見ていた時間、解説をどこまで読み進めたか、見た動画と秒数、押したボタンや物、開いた外のページ、手帳に付いた印、選んだ色と一票</li>
+<li>動きの具合：読み込みにかかった時間、重さ、エラー</li>
+</ul>
+<h2>記録しないもの</h2>
+<p>名前、メール、住所、撮った写真。IP アドレスも館の記録には残しません。</p>
+<h2>使い道</h2>
+<p>館を直すために使います。歩いた床・見た絵・色・一票は、館の中の足跡、昨日の一枚、人気投票などの表示にも使います。</p>
+<h2>つながり</h2>
+<p>歩いた床・見た絵・色・一票には、同じ人を二重に数えないための無作為の番号を付けています。ほかの記録は、来館のたびに新しい番号になります。</p>
+<h2>送り先</h2>
+<p>Google のサービス（Apps Script とスプレッドシート）です。館を開くときに通信するので、記録を止めていても、Google には IP アドレスが伝わります。</p>
+<h2>止める</h2>
+<p>下のボタンで、この端末からの記録を止められます。ブラウザの「追跡しない」の設定（Global Privacy Control・Do Not Track）がオンのときも止まります。色と一票だけは、止めていても、押したときに送ります。</p>
+<button type="button" data-t></button>
+</section>
+<section lang="en">
+<h1>What we record</h1>
+<p>We record the following so that we can find and fix what is broken or hard to use.</p>
+<h2>What we record</h2>
+<ul>
+<li>Type of device, names of the operating system and browser, screen size, language, time zone (for example, Asia/Tokyo), the site or link you came from, and whether this is your first visit</li>
+<li>In the museum: the rooms you were in and for how long, where you walked, the paintings you opened, for how long, and how far you scrolled the text, the videos you watched and for how long, the buttons and objects you pressed, the outside pages you opened, the stamps in your notebook, and your colors and votes</li>
+<li>Performance: loading time, how smoothly the museum runs, and errors</li>
+</ul>
+<h2>What we do not record</h2>
+<p>Your name, email, address or photos. We do not keep your IP address in our records either.</p>
+<h2>How we use it</h2>
+<p>We use it to improve the museum. Where you walked, the paintings you viewed, your colors and your votes also appear in the museum, combined with those of other visitors, as footprints, yesterday’s painting and the visitors’ favorites.</p>
+<h2>How records are linked</h2>
+<p>Where you walked, the paintings you viewed, your colors and your votes carry a random ID, so that one person is not counted twice. All other records get a new number on each visit.</p>
+<h2>Where it goes</h2>
+<p>To Google services (Apps Script and Sheets). The museum contacts them when it opens, so Google receives your IP address even if you turn recording off.</p>
+<h2>Turning it off</h2>
+<p>Use the button below to stop recording on this device. Recording also stops when your browser’s Global Privacy Control or Do Not Track setting is on. Colors and votes are the exception: they are sent whenever you press them.</p>
+<button type="button" data-t></button>
+</section>
+<div class="foot"><a href="./">‹ 美術館へ / Back to the museum</a></div>
+</div>
+<script>
+(function () {
+  var b = document.querySelectorAll('[data-t]');
+  function off() { try { return localStorage.getItem('tsm_nolog') === '1'; } catch (e) { return false; } }
+  function show() { var o = off(); b[0].textContent = o ? '止めています（押すと、また記録します）' : 'この端末の記録を止める'; b[1].textContent = o ? 'Recording is off (press to turn it on again)' : 'Stop recording on this device'; b.forEach(function (x) { x.className = o ? 'off' : ''; }); }
+  b.forEach(function (x) { x.onclick = function () { try { if (off()) localStorage.removeItem('tsm_nolog'); else localStorage.setItem('tsm_nolog', '1'); } catch (e) {} show(); }; });
+  show();
+})();
+</script>
+</body></html>
