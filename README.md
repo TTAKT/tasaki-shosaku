@@ -1,8 +1,8 @@
-# Tasaki Shosaku — Reference Site / 田崎昭作 参考サイト
+# Tasaki Shosaku — Reference Site / 田﨑昭作 参考サイト
 
-Source files for **https://ttakt.github.io/tasaki-shosaku/**, a reference site on the Japanese painter Tasaki Shosaku (田崎昭作, b. 1929): biography, exhibition history, and works catalog, in English and Japanese.
+Source files for **https://ttakt.github.io/tasaki-shosaku/**, a reference site on the Japanese painter Tasaki Shosaku (田﨑昭作, 1929–2003): biography, exhibition history, and works catalog, in English and Japanese.
 
-洋画家・田崎昭作（1929年生まれ）の経歴・展覧会歴・作品目録をまとめた参考サイト（英語・日本語）のソースファイルです。
+洋画家・田﨑昭作（田崎昭作、1929–2003）の経歴・展覧会歴・作品目録をまとめた参考サイト（英語・日本語）のソースファイルです。
 
 ## Contents / 構成
 
@@ -25,7 +25,7 @@ Content is based mainly on exhibition catalogs published between 1988 and 2002, 
 
 © Tasaki Shosaku Estate. All artworks and images remain the copyright of the estate. Images on this site are compressed, web-resolution reference images. Please do not reuse them without permission.
 
-© 田崎昭作 Estate. 作品および画像の著作権はすべて著作権者（相続人）に帰属します。掲載画像はWeb閲覧用に圧縮した参考画像です。無断での転載・利用はご遠慮ください。
+© 田﨑昭作 Estate. 作品および画像の著作権はすべて著作権者（相続人）に帰属します。掲載画像はWeb閲覧用に圧縮した参考画像です。無断での転載・利用はご遠慮ください。
 
 This is an independent reference site maintained by the artist's family and is not affiliated with any museum or institution mentioned on its pages.
 
