@@ -220,12 +220,14 @@ body {
 #mg-title .daisen{white-space:nowrap}
 @media (max-height:700px){#mg-title .daisen{font-size:27px;padding:20px 11px 24px}#mg-title .go{aspect-ratio:auto;height:138px}}
 @media (prefers-reduced-motion:reduce){#mg-title .card.top,#mg-title .pcw{animation:none}}
-#mg-title .oni{position:absolute;left:6px;bottom:2px;width:120px;height:110px;z-index:5;cursor:pointer;
-  background:url(oni_idle.webp) 0 0/3720px 110px no-repeat;animation:oniI 2.58s steps(31) infinite;filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}
-#mg-title .oni.g{background-image:url(oni_giggle.webp);background-size:2520px 110px;animation:oniG 1.75s steps(21) 1}
-@keyframes oniI{to{background-position:-3720px 0}}
-@keyframes oniG{to{background-position:-2520px 0}}
-#mg-title .bub{position:absolute;left:112px;bottom:60px;max-width:58%;z-index:6;background:#EEE5D2;color:#1E1B17;border-radius:12px;padding:9px 12px;
+@media (max-height:700px){#mg-title .oni{width:83px;height:120px}#mg-title .bub{left:86px;bottom:74px}}
+/* 鬼っ子（1/1）：手を上げて絵に向けると、絵が八つの遊びの姿に変わっていく。37コマを8列5段に並べた一枚（web/oni_cast.webp。キャラの完成版の3Dから） */
+#mg-title .oni{position:absolute;left:3px;bottom:5px;width:104px;height:150px;z-index:5;cursor:pointer;background:url(oni_cast.webp) 0 0/800% 500% no-repeat;filter:drop-shadow(0 7px 6px rgba(0,0,0,.5))}
+#mg-title .nx{position:absolute;inset:0;overflow:hidden;z-index:1}
+#mg-title .nx img{width:100%;height:100%;display:block}
+#mg-title .rng{position:absolute;border-radius:50%;pointer-events:none;z-index:2;background:radial-gradient(closest-side circle,rgba(255,240,200,0) 58%,rgba(255,232,170,.95) 66%,rgba(255,214,120,.5) 69%,rgba(255,214,120,0) 72%)}
+#mg-title .hi{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;z-index:6;pointer-events:none;background:radial-gradient(circle,#FFF8E2 0 18%,rgba(255,220,130,.85) 32%,rgba(255,190,80,0) 70%)}
+#mg-title .bub{position:absolute;left:104px;bottom:92px;max-width:58%;z-index:6;background:#EEE5D2;color:#1E1B17;border-radius:12px;padding:9px 12px;
   font-family:"HG",sans-serif;font-weight:700;font-size:13px;line-height:1.5;box-shadow:0 6px 14px rgba(0,0,0,.45);opacity:0;transform:translateY(6px) scale(.96);transition:opacity .2s,transform .2s;pointer-events:none}
 #mg-title .bub.on{opacity:1;transform:none}
 #mg-title .bub::before{content:"";position:absolute;left:-7px;bottom:14px;border:7px solid transparent;border-right-color:#EEE5D2;border-left:0}
@@ -251,37 +253,32 @@ body {
   var W={"ok": ["02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "17", "18", "34", "35", "36", "37", "38", "39", "41", "42", "43", "44", "45", "46", "47", "49", "51", "52", "53", "54", "55", "56", "57", "58", "59", "60", "64", "65", "66", "67", "68", "69", "71", "72"], "meta": {"01": ["此岸彼岸", 1984], "02": ["祝福", 1986], "03": ["追憶", 1987], "04": ["風神", 1988], "05": ["雷神", 1989], "06": ["飛天", 1990], "07": ["シルクロードの乙女", 1990], "08": ["オアシス", 1991], "09": ["チンチャーとスジャター", 1991], "10": ["泉", 1992], "11": ["泉の門", 1992], "12": ["行者", 1993], "13": ["沙州胡人", 1981], "14": ["業", 1981], "15": ["四門出遊", 1982], "16": ["行", 1978], "17": ["出城", 1979], "18": ["女の十一面", 1980], "34": ["手", 1966], "35": ["仏たち", 1966], "36": ["鳥の園", 1967], "37": ["サマルカンドの女王", 1972], "38": ["サルタンの夢", 1973], "39": ["不安な期待", 1973], "40": ["絹の道", 1974], "41": ["アルハムブラ（赤い城）", 1975], "42": ["創造神", 1976], "43": ["シルクロードの記念碑", 1976], "44": ["シルクロードの姉妹", 1977], "45": ["敦煌", 1982], "46": ["嘉峪関", 1983], "47": ["長安", 1985], "48": ["掠奪", 1985], "49": ["敦煌飛天", 1985], "50": ["娘子軍", 1986], "51": ["エメラルド寺院", 1987], "52": ["天山細君", 1990], "53": ["五比丘尼とマーラ三人娘", 1993], "54": ["5人の比丘尼", 1993], "55": ["牽牛（七夕）", 1994], "56": ["織姫（七夕）", 1995], "57": ["瑞翔（緞帳のための）", 1994], "58": ["北から南から", 1995], "59": ["雨神", 1996], "60": ["花神", 1997], "64": ["日神", 1997], "65": ["月神", 1997], "66": ["女たちの記念碑", 1998], "67": ["雪神", 1998], "68": ["霧神", 1999], "69": ["飛天・地天", 1999], "71": ["風神（シルクロード）", 1988], "72": ["雷神（シルクロード）", 1988]}}, NAME="夜の修復室";
   var day=Math.floor(Date.now()/86400000+9/24), ok=W.ok, n=ok.length;
   var ids=[ok[day%n],ok[(day+7)%n],ok[(day+19)%n],ok[(day+31)%n]];
-  // 開くたびに、八つの遊びの場面が順に替わる（12/27 10:58 ユーザー「他のゲームと開く度にきり替わる様にしよう」）。0＝欠片はめ（今日の絵から一片が外れる）。
-  // 1〜7 は本物の盤の途中を撮った絵（hero/遊び_絵.webp）と、絵の外へこぼれる一つ（…p.webp）。撮り方は tools/dev/t/hero.gd → hero_pack.py
-  // [絵, 絵], こぼれる物の大きさ（絵の短い辺に対して）, 置き場所（絵の幅・高さに対して、まん中）, 傾き
-  var HG=[null,[['11','69'],.44,.90,.95,0],[['08','10'],.46,.86,1.0,5],[['57','52'],.44,.90,.97,0],[['59','11'],.42,.92,.96,9],[['46','57'],.48,.90,1.0,-5],[['69','08'],.42,.86,.90,0],[['13','59'],.52,.86,1.0,-8]];
-  var hn=0;try{hn=parseInt(localStorage.getItem('tsm_mg_hero'))||0;localStorage.setItem('tsm_mg_hero',(hn+1)%16)}catch(e){hn=Math.floor(Math.random()*16)}
-  var hf=hn%8, hr=Math.floor(hn/8)%2;
-  var q=new URLSearchParams(location.search); if(q.get('hero')){hf=0;ids[0]=q.get('hero')} if(q.get('hg')){hf=+q.get('hg').split(':')[0];hr=+(q.get('hg').split(':')[1]||0)}
-  if(hf){ids[0]=HG[hf][0][hr];for(var z=1;z<4;z++)if(ids[z]==ids[0])ids[z]=ok[(day+43)%n]}
+  // 鬼っ子が、今夜の一枚を八つの遊びの姿に変えていく（12/31 20:53 ユーザー「鬼っ子が絵を8通りに変えているアニメーションを流すのはどうかな？」。前は、開くたびに一つの遊びの場面だった）
+  // 0＝欠片はめ・1＝荷運び・2＝見比べ・3＝雷雲・4＝絵具・5＝三つ揃え・6＝影の駱駝・7＝糸。どれも同じ絵の、本物の盤の途中を撮った絵（hero/遊び_絵.webp）と、絵の外へこぼれる一つ（…p.webp）。
+  // 撮り方は tools/dev/t/hero.gd → hero_pack.py。はじめの一つは、開くたびに順に替わる
+  // こぼれる物の大きさ（絵の短い辺に対して）, 置き場所（絵の幅・高さに対して、まん中）, 傾き
+  var HP=[[.30,.94,.98,14],[.44,.94,.95,0],[.40,.92,1.0,5],[.40,.94,.97,0],[.40,.94,.96,9],[.44,.93,1.0,-5],[.40,.92,.92,0],[.46,.92,1.0,-8]];
+  var HIDS=["08", "11", "52", "57", "59", "69"], hn=0;try{hn=parseInt(localStorage.getItem('tsm_mg_hero'))||0;localStorage.setItem('tsm_mg_hero',(hn+3)%8)}catch(e){hn=Math.floor(Math.random()*8)}
+  ids[0]=HIDS[day%HIDS.length];
+  var q=new URLSearchParams(location.search); if(q.get('hero'))ids[0]=q.get('hero'); if(q.get('hg'))hn=+q.get('hg');
+  for(var z=1;z<4;z++)if(ids[z]==ids[0])ids[z]=ok[(day+43)%n];
+  var hf=-1, hk=0;   // いま出ている姿（-1＝もとの絵）、何番目か
   var t=document.getElementById('mg-table'), cls=['top','c1','c2','c3'];
   for(var i=3;i>=0;i--){var c=document.createElement('div');c.className='card '+cls[i];
-    var im=new Image();im.alt='';if(i==0&&hf)im.onerror=function(){hf=0;this.src='w/'+ids[0]+'.jpg';this.onerror=null;lay()};im.src=i==0&&hf?'hero/'+hf+'_'+ids[0]+'.webp':'w/'+ids[i]+'.jpg';c.appendChild(im);
+    var im=new Image();im.alt='';im.src='w/'+ids[i]+'.jpg';c.appendChild(im);
     if(i==0){c.id='mg-top'}
     t.appendChild(c);}
-  // ジグソーの1ピースの形（右と下につまみ）
-  var PZ="url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'><path d='M0 0H100V34C112 26 126 34 126 50S112 74 100 66V100H66C74 112 66 126 50 126S26 112 34 100H0Z' fill='black'/></svg>\")";
-  function piece(c,w,h){var old=c.querySelectorAll('.hole,.pcw');[].forEach.call(old,function(e){e.remove()});
-    if(hf){prop(c,w,h);return}
-    var u=Math.min(w,h)*0.30, x=w*0.56, y=h*0.38, S=u*1.4, src=c.querySelector('img').src;
-    var hole=document.createElement('div');hole.className='hole';hole.style.cssText='--pz:'+PZ+';left:'+x+'px;top:'+y+'px;width:'+S+'px;height:'+S+'px';
-    // ピースは絵の外（台の上、右下）まで転がす
-    var pw=document.createElement('div');pw.className='pcw';pw.style.cssText='left:'+x+'px;top:'+y+'px;width:'+S+'px;height:'+S+'px;--dx:'+(w-x-S*0.35)+'px;--dy:'+(h-y+S*0.05)+'px';
-    var pc=document.createElement('div');pc.className='pc';pc.style.cssText='--pz:'+PZ+';background-image:url('+src+');background-size:'+w+'px '+h+'px;background-position:'+(-x)+'px '+(-y)+'px';
-    pw.appendChild(pc);c.appendChild(hole);c.appendChild(pw);}
-  function prop(c,w,h){var g=HG[hf],S=(w+h)*.46*g[1],x=w*.56,y=h*.42,gx=w>h?g[2]-.13:g[2];   // 絵の中から、台の右下へこぼれる
-    var pw=document.createElement('div');pw.className='pcw prop';pw.style.cssText='left:'+(x-S/2)+'px;top:'+(y-S/2)+'px;width:'+S+'px;height:'+S+'px;--dx:'+(w*gx-x)+'px;--dy:'+(h*g[3]-y)+'px;--rt:'+g[4]+'deg';
-    var im=new Image();im.alt='';im.src='hero/'+hf+'_'+ids[0]+'p.webp';pw.appendChild(im);c.appendChild(pw)}
+  function prop(c,w,h,f,quick){   // 絵の中から、台の右下へこぼれる
+    var g=HP[f],S=(w+h)*.46*g[0],x=w*.56,y=h*.42,gx=w>h?g[1]-.10:g[1];
+    var pw=document.createElement('div');pw.className='pcw prop';pw.style.cssText='left:'+(x-S/2)+'px;top:'+(y-S/2)+'px;width:'+S+'px;height:'+S+'px;--dx:'+(w*gx-x)+'px;--dy:'+(h*g[2]-y)+'px;--rt:'+g[3]+'deg'+(quick?';animation:none':';animation-delay:.12s;animation-duration:.9s');
+    var im=new Image();im.alt='';im.src='hero/'+f+'_'+ids[0]+'p.webp';pw.appendChild(im);c.appendChild(pw)}
+  function unprop(c){[].forEach.call(c.querySelectorAll('.pcw'),function(e){if(e.animate){var a=e.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'});a.onfinish=function(){e.remove()}}else e.remove()})}
+  var TW=0,TH=0;
   function lay(){var r=t.getBoundingClientRect(), base=Math.min(r.width*0.78, r.height*0.70);
     [].forEach.call(t.querySelectorAll('.card'),function(c,k){var im=c.querySelector('img');
       var f=function(){var a=im.naturalWidth/im.naturalHeight||1.3, s=(c.classList.contains('top')?1:0.82)*base;
         var w=a>=1?s:s*a, h=a>=1?s/a:s; c.style.width=w+'px';c.style.height=h+'px';
-        if(c.id=='mg-top')piece(c,w,h)};
+        if(c.id=='mg-top'){TW=w;TH=h;if(hf>=0){[].forEach.call(c.querySelectorAll('.pcw'),function(e){e.remove()});prop(c,w,h,hf,true)}}};
       if(im.complete)f(); else im.onload=f;});}
   lay(); addEventListener('resize',lay);
   var d=document.createElement('div');d.className='daisen';d.textContent=NAME;t.appendChild(d);
@@ -293,12 +290,47 @@ body {
   var done=0;try{done=JSON.parse(localStorage.getItem('tsm_mg_done')||'[]').length}catch(e){}
   document.getElementById('mg-done').textContent='修復済み '+done+' / 48';
   // 鬼っ子：押すと話す（12/22 01:07 ユーザー「トップ画面にもいていいよ」。丁寧語・「ぼく」・からかいは弱く）
-  var LINES=done<48?["いらっしゃいませ。……あ、まだ開館前でした。","今夜の一枚、ぼくも気に入っています。","崩れた絵、直してもらえますか？","わっ。……びっくりしました。","音を止めるなら、右上のラッパです。"]
+  var LINES=done<48?["いらっしゃいませ。……あ、まだ開館前でした。","今夜の一枚、ぼくも気に入っています。","崩れた絵、直してもらえますか？","次は、どんな姿にしましょうか。","わっ。……びっくりしました。","音を止めるなら、右上のラッパです。"]
     :["いらっしゃいませ。開館しましたよ。","今夜の一枚、ぼくも気に入っています。","わっ。……びっくりしました。","音を止めるなら、右上のラッパです。"];
-  var oni=document.getElementById('mg-oni'),bub=document.getElementById('mg-bub'),li=-1,bt=0;
+  var oni=document.getElementById('mg-oni'),bub=document.getElementById('mg-bub'),li=-1,bt=0,topc=document.getElementById('mg-top');
+  // 手を上げて絵へ向けるまで19コマ、下ろして立つまで18コマ。向けた所で、金の粒が絵へ飛び、当たった所から次の姿が広がる
+  var FN=37,CAST=18,FPS=14,REST=[1500,650],calm=matchMedia('(prefers-reduced-motion:reduce)').matches,A=!!topc.animate;
+  var ci=-1;function cell(i){if(i==ci)return;ci=i;oni.style.backgroundPosition=((i%8)/7*100)+'% '+(Math.floor(i/8)/4*100)+'%'}
+  function src_(f){return f<0?'w/'+ids[0]+'.jpg':'hero/'+f+'_'+ids[0]+'.webp'}
+  var nextF=hn%8,pre=null,st=0,t0=performance.now(),wait=REST[0],did=false;
+  function load(f){pre=new Image();pre.src=src_(f);pre.f=f;if(f>=0){var p=new Image();p.src='hero/'+f+'_'+ids[0]+'p.webp';pre.p=p}pre.onerror=function(){pre=null;advance();setTimeout(function(){load(nextF)},1500)}}
+  function advance(){hk++;nextF=hk%9==8?-1:(hn+hk-Math.floor(hk/9))%8}   // 八つを一回りしたら、もとの絵に戻る
+  function cast(){   // 絵を次の姿に
+    if(!pre||!pre.complete||!pre.naturalWidth)return false;
+    var f=pre.f,c=topc,base=c.querySelector('img'),w=TW,h=TH,nx=document.createElement('div');nx.className='nx';var ni=new Image();ni.alt='';ni.src=pre.src;nx.appendChild(ni);
+    var done=function(){base.src=ni.src;if(base.decode)base.decode().catch(function(){}).then(function(){nx.remove()});else nx.remove()};
+    unprop(c);hf=f;
+    if(A&&!calm){var cx=w*.16,cy=h*.84,R=Math.hypot(w*.86,h*.86);c.insertBefore(nx,base.nextSibling);nx.style.clipPath='circle(0px at '+cx+'px '+cy+'px)';
+      nx.animate([{clipPath:'circle(0px at '+cx+'px '+cy+'px)'},{clipPath:'circle('+R+'px at '+cx+'px '+cy+'px)'}],{duration:760,easing:'cubic-bezier(.35,.1,.35,1)',fill:'forwards'}).onfinish=done;
+      var clip=document.createElement('div');clip.className='nx';var rg=document.createElement('div');rg.className='rng';var D=R/.67*2;rg.style.cssText='width:'+D+'px;height:'+D+'px;left:'+(cx-D/2)+'px;top:'+(cy-D/2)+'px';clip.appendChild(rg);c.insertBefore(clip,nx.nextSibling);
+      rg.animate([{transform:'scale(.02)',opacity:1},{transform:'scale(1)',opacity:.55}],{duration:760,easing:'cubic-bezier(.35,.1,.35,1)',fill:'forwards'}).onfinish=function(){clip.remove()}
+    }else{base.src=ni.src}
+    if(f>=0)setTimeout(function(){if(hf==f)prop(c,TW,TH,f)},calm?0:260);
+    advance();setTimeout(function(){load(nextF)},700);return true}
+  function motes(){   // 手の先から、金の粒が絵へ
+    if(!A||calm)return;var tb=t.getBoundingClientRect(),o=oni.getBoundingClientRect(),c=topc.getBoundingClientRect();
+    var x0=o.left-tb.left+o.width*.95,y0=o.top-tb.top+o.height*.12,x1=c.left-tb.left+c.width*.16,y1=c.top-tb.top+c.height*.84;
+    for(var i=0;i<11;i++){(function(i){var e=document.createElement('i');e.className='hi';t.appendChild(e);var a=Math.random()*6.28,r=14+Math.random()*26,mx=(x0+x1)/2+Math.cos(a)*r,my=(y0+y1)/2-14+Math.sin(a)*r,k=.5+Math.random()*.9;
+      e.style.left=x0+'px';e.style.top=y0+'px';
+      e.animate([{transform:'translate(0,0) scale('+(k*.4)+')',opacity:0},{transform:'translate('+(mx-x0)+'px,'+(my-y0)+'px) scale('+k+')',opacity:1,offset:.55},{transform:'translate('+(x1-x0+(Math.random()-.5)*30)+'px,'+(y1-y0+(Math.random()-.5)*30)+'px) scale('+(k*.5)+')',opacity:0}],{duration:430+Math.random()*160,delay:i*16,easing:'ease-in-out',fill:'both'}).onfinish=function(){e.remove()}})(i)}}
+  cell(0);load(nextF);
+  function oniTick(now){
+    if(document.getElementById('mg-title').style.display=='none'){setTimeout(function(){requestAnimationFrame(oniTick)},700);return}   // 館に入っている間は止める
+    if(st==0){if(now-t0>wait&&pre&&pre.complete&&pre.naturalWidth){st=1;t0=now;did=false}}
+    else{var i=Math.floor((now-t0)/1000*FPS);
+      if(!did&&i>=CAST-4&&i<CAST&&!oni._m){oni._m=1;motes()}
+      if(!did&&i>=CAST){did=true;oni._m=0;cast()}
+      if(i>=FN){st=0;t0=now;wait=hk%9==0?2200:REST[1];cell(0)}else cell(i)}
+    requestAnimationFrame(oniTick)}
+  if(!calm)requestAnimationFrame(oniTick);
   oni.onclick=function(e){e.stopPropagation();var i=Math.floor(Math.random()*LINES.length);if(i==li)i=(i+1)%LINES.length;li=i;
     bub.textContent=LINES[i];bub.classList.add('on');clearTimeout(bt);bt=setTimeout(function(){bub.classList.remove('on')},3200);
-    oni.classList.remove('g');void oni.offsetWidth;oni.classList.add('g');setTimeout(function(){oni.classList.remove('g')},1750);startBgm()};
+    if(calm){cast()}else if(st==0)wait=0;startBgm()};   // 押すと、すぐ次の姿に
   // 音楽：タイトルでは今夜の一枚の曲（なければ《牽牛》）。ブラウザは人が触るまで鳴らせないので、最初に触れたときに静かに始める
   var MB=['05','08','09','10','11','12','13','34','35','36','37','38','39','42','45','46','52','55','59','66','67','68','69'],OWN=['57','60','65'];
   var hid=ids[0],src=MB.indexOf(hid)>=0?'../../museum/bgm/'+hid+'.ogg':(OWN.indexOf(hid)>=0?'bgm/'+hid+'.ogg':'../../museum/bgm/55.ogg');
@@ -367,7 +399,7 @@ body {
 
 		<script src="../../museum/index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"../../museum/index","mainPack":"index.pck?v=1798710582","experimentalVK":false,"fileSizes":{"index.pck":16525448,"../../museum/index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"../../museum/index","mainPack":"index.pck?v=1798776060","experimentalVK":false,"fileSizes":{"index.pck":18148280,"../../museum/index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
