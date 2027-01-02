@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>ミニゲームテスト｜田﨑昭作 美術館</title><meta name="robots" content="noindex"><meta name="google" content="notranslate"><meta name="theme-color" content="#0F1328"><meta name="robots" content="noindex"><meta name="google" content="notranslate"><meta name="theme-color" content="#0F1328">
+		<title>ミニゲームテスト｜田﨑昭作 美術館</title><meta name="robots" content="noindex"><meta name="google" content="notranslate"><meta name="theme-color" content="#0F1328">
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -239,6 +239,21 @@ body {
 #mg-title .bub::before{content:"";position:absolute;left:var(--bx,20px);bottom:-7px;border:7px solid transparent;border-top-color:#EEE5D2;border-bottom:0}
 #mg-title.hide{transition:opacity .35s;opacity:0;pointer-events:none}
 
+/* オープニング（1/2 19:09 ユーザー「案3／夜のミュージアム／誰もいない………はずだった！？…もっとコミカルな雰囲気」、20:03「いいね」）。初めて開いたときに流れ、あとは下の「オープニング」から */
+#mg-op{position:fixed;inset:0;z-index:60;background:#05070F;display:none;overflow:hidden;-webkit-tap-highlight-color:transparent;font-family:"HG",sans-serif;color:#EEE5D2}
+#mg-op.on{display:block}#mg-op.out{opacity:0;transition:opacity .5s;pointer-events:none}
+#mg-op .box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#05070F url(movie/opening.webp) 50% 50%/100% 100% no-repeat}
+#mg-op video{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0}#mg-op.play video{opacity:1}
+#mg-op button{font-family:inherit;color:#EEE5D2;cursor:pointer}
+#mg-op .skip,#mg-op .osnd{position:absolute;z-index:3;top:calc(14px + env(safe-area-inset-top));height:40px;border-radius:20px;border:1px solid rgba(214,179,107,.55);background:rgba(10,12,26,.72);font-weight:700;font-size:14px}
+#mg-op .skip{right:14px;padding:0 16px}#mg-op .osnd{left:14px;width:40px;padding:0;display:grid;place-items:center}
+#mg-op .osnd .no,#mg-op .osnd.off .on{display:none}#mg-op .osnd.off .no{display:inline}
+#mg-op .gate{position:absolute;inset:0;z-index:2;border:0;background:radial-gradient(70% 34% at 50% 52%,rgba(5,7,15,.55),rgba(5,7,15,0) 100%);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:0 24px}
+#mg-op.wait .gate{display:flex}
+#mg-op .gate i{width:84px;height:84px;border-radius:50%;box-shadow:0 0 0 2px rgba(214,179,107,.9),0 0 34px rgba(255,200,110,.35);background:rgba(10,12,26,.66);display:grid;place-items:center;animation:opq 1.8s ease-in-out infinite}
+#mg-op .gate b{white-space:nowrap;line-height:1.5;text-align:center;font-family:"HM",serif;font-weight:800;font-size:23px;letter-spacing:.06em;text-shadow:0 0 12px #05070F,0 2px 4px #05070F}
+#mg-op .gate small{font-size:13px;color:rgba(238,229,210,.8);text-shadow:0 0 8px #05070F}
+@keyframes opq{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 #mg-dance{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,12,24,.82);z-index:20}
 #mg-dance .dn{width:200px;height:228px;background:url(oni_dance.webp) 0 0/1000% 1000% no-repeat}
 #mg-dance p{color:#EFE7D6;font-family:"HG",sans-serif;font-size:16px;margin-top:10px}
@@ -251,9 +266,12 @@ body {
     <p class="tonight">今夜の一枚</p>
     <p class="ttl"><b id="mg-tt"></b><span id="mg-ty"></span></p>
     <button class="go" id="mg-go"><i class="op"></i><i class="gl"></i><span>館に入る</span></button>
-    <div class="row"><span class="done" id="mg-done"></span></div>
+    <div class="row"><span class="done" id="mg-done"></span><button class="more" id="mg-opgo">オープニング</button></div>
   </footer>
 </div>
+<div id="mg-op" role="dialog" aria-label="オープニング"><div class="box" id="mg-opb"><video id="mg-opv" playsinline webkit-playsinline preload="none" disablepictureinpicture></video></div>
+  <button class="gate" id="mg-opt"><i><svg width="34" height="34" viewBox="0 0 34 34"><path d="M10 5 29 17 10 29Z" fill="#F4E3B8"/></svg></i><b>タップで、<br>はじまり、はじまり。</b><small>30秒・音が出ます</small></button>
+  <button class="osnd" id="mg-ops" aria-label="音を止める・鳴らす"><svg viewBox="0 0 64 64" width="25" height="25" fill="none" stroke="#D6B36B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 25.5H19.5L32.5 14.5V49.5L19.5 38.5H11Z"/><path class="on" d="M40.8 25.8A8.5 8.5 0 0 1 40.8 38.2M46.3 19.9A16.5 16.5 0 0 1 46.3 44.1"/><path class="no" d="M40.5 25L54 39M54 25L40.5 39"/></svg></button><button class="skip" id="mg-opx">とばす ›</button></div>
 <script>
 (function(){
   var W={"ok": ["02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "17", "18", "34", "35", "36", "37", "38", "39", "41", "42", "43", "44", "45", "46", "47", "49", "51", "52", "53", "54", "55", "56", "57", "58", "59", "60", "64", "65", "66", "67", "68", "69", "71", "72"], "meta": {"01": ["此岸彼岸", 1984], "02": ["祝福", 1986], "03": ["追憶", 1987], "04": ["風神", 1988], "05": ["雷神", 1989], "06": ["飛天", 1990], "07": ["シルクロードの乙女", 1990], "08": ["オアシス", 1991], "09": ["チンチャーとスジャター", 1991], "10": ["泉", 1992], "11": ["泉の門", 1992], "12": ["行者", 1993], "13": ["沙州胡人", 1981], "14": ["業", 1981], "15": ["四門出遊", 1982], "16": ["行", 1978], "17": ["出城", 1979], "18": ["女の十一面", 1980], "34": ["手", 1966], "35": ["仏たち", 1966], "36": ["鳥の園", 1967], "37": ["サマルカンドの女王", 1972], "38": ["サルタンの夢", 1973], "39": ["不安な期待", 1973], "40": ["絹の道", 1974], "41": ["アルハムブラ（赤い城）", 1975], "42": ["創造神", 1976], "43": ["シルクロードの記念碑", 1976], "44": ["シルクロードの姉妹", 1977], "45": ["敦煌", 1982], "46": ["嘉峪関", 1983], "47": ["長安", 1985], "48": ["掠奪", 1985], "49": ["敦煌飛天", 1985], "50": ["娘子軍", 1986], "51": ["エメラルド寺院", 1987], "52": ["天山細君", 1990], "53": ["五比丘尼とマーラ三人娘", 1993], "54": ["5人の比丘尼", 1993], "55": ["牽牛（七夕）", 1994], "56": ["織姫（七夕）", 1995], "57": ["瑞翔（緞帳のための）", 1994], "58": ["北から南から", 1995], "59": ["雨神", 1996], "60": ["花神", 1997], "64": ["日神", 1997], "65": ["月神", 1997], "66": ["女たちの記念碑", 1998], "67": ["雪神", 1998], "68": ["霧神", 1999], "69": ["飛天・地天", 1999], "71": ["風神（シルクロード）", 1988], "72": ["雷神（シルクロード）", 1988]}}, NAME="夜の修復室";
@@ -830,7 +848,7 @@ body {
     var s=SC[si];if(!RW||!rdy(si))return setTimeout(still,300);shown=true;R=s.r;R.g=s.g;clr();final(1);var p=foot(s.s);shade(p,.30,.55);oni(s.a,ONI[s.a].n-1,p)}
   need(si).concat(COM).forEach(img);
   window.__mgIta=function(now){tick(now)};window.__mgItaS=function(){return[si,ph,P.bw,P.bh,RW,RH]};   // 撮る道具から、時計を手で進める（?hk=1 → __mgIta(秒)）
-  function loop(ms){if(document.getElementById('mg-title').style.display=='none'){setTimeout(function(){requestAnimationFrame(loop)},700);last=0;return}   // 館に入っている間は止める
+  function loop(ms){if(window.__mgOp||document.getElementById('mg-title').style.display=='none'){setTimeout(function(){requestAnimationFrame(loop)},700);last=0;return}   // 館に入っている間は止める
     var now=ms/1000;if(last&&now-last>.25)T0+=now-last-.05;last=now;tick(now);requestAnimationFrame(loop)}   // ほかの画面を見ていた間は進めない
   if(calm)still();else if(!tst)requestAnimationFrame(loop);
   oniB.onclick=function(e){e.stopPropagation();var i=Math.floor(Math.random()*LINES.length);if(i==li)i=(i+1)%LINES.length;li=i;bub.textContent=LINES[i];bub.classList.add('on');talk=(calm?performance.now():last*1000)+2600;startBgm()};
@@ -858,14 +876,38 @@ body {
       if(k>=1){t.t0=0;if(t.to===0){t.el.pause()}}else busy=true}
     if(!busy){clearInterval(tick);tick=0}}
   function ramp(t,to){t.from=t.v;t.to=to;t.t0=Date.now();if(!tick)tick=setInterval(step,30)}
-  window.mgBgm=function(url){if(url&&!bgmOn())return;if(url===cur&&url)return;cur=url||'';
+  window.mgBgm=function(url){if(url&&(!bgmOn()||window.__mgOp))return;if(url===cur&&url)return;cur=url||'';
     for(var u in TR){if(u!==cur&&TR[u].v>0||u!==cur&&TR[u].t0)ramp(TR[u],0)}
     if(!cur)return;var t=track(cur);if(t.el.paused){var pr=t.el.play();if(pr&&pr.catch)pr.catch(function(){})}ramp(t,VOL)};
-  function startBgm(){if(bgmOn())window.mgBgm(src)}
+  function startBgm(){if(bgmOn()&&!window.__mgOp)window.mgBgm(src)}
   // 人が触ったら、止められていた音を動かす（ブラウザは人が触るまで音を出せないことがある）
   function kick(){ctx();var t=TR[cur];if(t&&t.el.paused){var pr=t.el.play();if(pr&&pr.catch)pr.catch(function(){})}}
   document.addEventListener('pointerdown',kick,true);document.addEventListener('touchend',kick,true);
   // 開いたらすぐ鳴らす（アプリでは鳴る。ブラウザが止めたときは、最初に触れたときに鳴る）
+  // ── オープニング（30秒の映像。movie/opening.mp4。作り方は tools/dev/opening/v60/）
+  //    初めて開いた人には、始めに一度だけ流す。2回目からはすぐトップ画面（下の「オープニング」でいつでも見られる）。「とばす」でいつでもトップへ
+  //    ブラウザは、人が触るまで音を出せない。止められたら「タップで、はじまり、はじまり。」を出す。音を切っている人には、音なしですぐ流す
+  //    ?op=0 出さない（試すとき）・?op=1 いつも出す。動きを減らす設定・データ節約の人には、自分からは流さない
+  var OP=document.getElementById('mg-op'),OV=document.getElementById('mg-opv'),OB=document.getElementById('mg-opb'),opT=0;
+  function opFit(){var w=window.innerWidth,h=window.innerHeight,c=Math.min(w/600,h/1298),m=Math.max(w/600,h/1298),k=Math.min(m,w/600>h/1298?c/.88:c/.965),x=600*k,y=1298*k;OB.style.width=x+'px';OB.style.height=y+'px';
+    var a=x<w-2,b=y<h-2,g=a?'linear-gradient(90deg,transparent,#000 '+Math.min(60,x*.08)+'px,#000 calc(100% - '+Math.min(60,x*.08)+'px),transparent)':b?'linear-gradient(180deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)':'';OB.style.webkitMaskImage=OB.style.maskImage=g}   // 字が切れない所まで大きく（上下6%まで切ってよい）。余る所は、ふちをぼかす
+  function opSnd(){document.getElementById('mg-ops').classList.toggle('off',muted());OV.muted=muted();try{OV.volume=Math.max(0,Math.min(1,VOL/VOLB))}catch(e){}}
+  function opPlay(hand){clearTimeout(opT);OP.classList.remove('wait');opSnd();var p;try{p=OV.play()}catch(e){return opEnd()}
+    if(p&&p.catch)p.catch(function(e){if(!window.__mgOp)return;if(e&&e.name=='NotAllowedError'&&!hand)OP.classList.add('wait');else if(!e||e.name!='AbortError')opEnd(1)})}
+  function opShow(hand){if(window.__mgOp)return;window.__mgOp=1;window.mgBgm('');OP.classList.remove('out','play','wait');OP.classList.add('on');opFit();
+    if(!OV.getAttribute('src')){OV.preload='auto';OV.src='movie/opening.mp4?v=1'}else try{OV.currentTime=0}catch(e){}
+    opPlay(hand)}
+  function opEnd(ng){if(!window.__mgOp)return;window.__mgOp=0;clearTimeout(opT);if(ng!==1)try{localStorage.setItem('tsm_mg_op','1')}catch(e){}
+    OP.classList.add('out');var n=0,v0=OV.volume,f=setInterval(function(){n++;try{OV.volume=Math.max(0,v0*(1-n/10))}catch(e){}if(n>=10){clearInterval(f);OV.pause();OP.classList.remove('on','play','wait')}},50);startBgm()}
+  OV.addEventListener('playing',function(){OP.classList.add('play')});OV.addEventListener('ended',opEnd);OV.addEventListener('error',function(){opEnd(1)});   // 読み込めないときは、そのままトップへ（見たことにはしない）
+ 
+  document.getElementById('mg-opx').onclick=opEnd;document.getElementById('mg-opt').onclick=function(){opPlay(true)};document.getElementById('mg-opgo').onclick=function(){opShow(true)};
+  document.getElementById('mg-ops').onclick=function(){document.getElementById('mg-snd').click();opSnd()};
+  addEventListener('resize',opFit);addEventListener('keydown',function(e){if(window.__mgOp&&e.key=='Escape')opEnd()});
+  document.addEventListener('visibilitychange',function(){if(!window.__mgOp||!OP.classList.contains('play'))return;if(document.hidden)OV.pause();else opPlay(false)});
+  (function(){var q=new URLSearchParams(location.search),o=q.get('op'),seen=true;try{seen=localStorage.getItem('tsm_mg_op')==='1'}catch(e){}
+    var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches,save=navigator.connection&&navigator.connection.saveData;
+    if(o==='1'||(o!=='0'&&!seen&&!calm&&!save&&!q.get('hk')&&!q.get('hg')&&!q.get('hero')))opShow(false)})();
   startBgm();
   var snd=document.getElementById('mg-snd');function sv(){snd.classList.toggle('off',muted())}window.mgSnd=sv;
   sv();snd.onclick=function(e){e.stopPropagation();var on=muted();try{localStorage.setItem('tsm_mg_mute',on?'0':'1');if(on&&localStorage.getItem('tsm_mg_bgm')==='0'&&localStorage.getItem('tsm_mg_sfxon')==='0'){localStorage.setItem('tsm_mg_bgm','1');localStorage.setItem('tsm_mg_sfxon','1')}}catch(e){} sv();if(bgmOn())startBgm();else window.mgBgm('')};
@@ -887,7 +929,6 @@ body {
 </script>
 <!--MG-TITLE-END-->
 
-
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
 		</canvas>
@@ -904,7 +945,7 @@ body {
 
 		<script src="../../museum/index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"../../museum/index","mainPack":"index.pck?v=1798852099","experimentalVK":false,"fileSizes":{"index.pck":17410892,"../../museum/index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"../../museum/index","mainPack":"index.pck?v=1798890947","experimentalVK":false,"fileSizes":{"index.pck":17422724,"../../museum/index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 GODOT_CONFIG.canvas = document.getElementById('canvas');
 const engine = new Engine(GODOT_CONFIG);
@@ -996,7 +1037,7 @@ const engine = new Engine(GODOT_CONFIG);
 		engine.startGame({
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
-					statusProgress.value = current; window.__mgProg = current / total; window.__mgProg = current / total;
+					statusProgress.value = current; window.__mgProg = current / total;
 					statusProgress.max = total;
 				} else {
 					statusProgress.removeAttribute('value');
