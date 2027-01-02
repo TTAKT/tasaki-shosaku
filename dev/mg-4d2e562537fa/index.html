@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>ミニゲームテスト｜田﨑昭作 美術館</title><meta name="robots" content="noindex"><meta name="google" content="notranslate"><meta name="theme-color" content="#0F1328">
+		<title>ミニゲームテスト｜田﨑昭作 美術館</title><meta name="robots" content="noindex"><meta name="google" content="notranslate"><meta name="theme-color" content="#0F1328"><meta name="robots" content="noindex"><meta name="google" content="notranslate"><meta name="theme-color" content="#0F1328">
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -241,7 +241,7 @@ body {
 
 /* オープニング（1/2 19:09 ユーザー「案3／夜のミュージアム／誰もいない………はずだった！？…もっとコミカルな雰囲気」、20:03「いいね」）。初めて開いたときに流れ、あとは下の「オープニング」から */
 #mg-op{position:fixed;inset:0;z-index:60;background:#05070F;display:none;overflow:hidden;-webkit-tap-highlight-color:transparent;font-family:"HG",sans-serif;color:#EEE5D2}
-#mg-op.on{display:block}#mg-op.out{opacity:0;transition:opacity .5s;pointer-events:none}
+#mg-op.on{display:block}#mg-op.out{opacity:0;transition:opacity .5s}
 #mg-op .box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#05070F url(movie/opening.webp) 50% 50%/100% 100% no-repeat}
 #mg-op video{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0}#mg-op.play video{opacity:1}
 #mg-op button{font-family:inherit;color:#EEE5D2;cursor:pointer}
@@ -252,7 +252,8 @@ body {
 #mg-op.wait .gate{display:flex}
 #mg-op .gate i{width:84px;height:84px;border-radius:50%;box-shadow:0 0 0 2px rgba(214,179,107,.9),0 0 34px rgba(255,200,110,.35);background:rgba(10,12,26,.66);display:grid;place-items:center;animation:opq 1.8s ease-in-out infinite}
 #mg-op .gate b{white-space:nowrap;line-height:1.5;text-align:center;font-family:"HM",serif;font-weight:800;font-size:23px;letter-spacing:.06em;text-shadow:0 0 12px #05070F,0 2px 4px #05070F}
-#mg-op .gate small{font-size:13px;color:rgba(238,229,210,.8);text-shadow:0 0 8px #05070F}
+#mg-op.wait .skip .tp{display:none}#mg-op.on{cursor:pointer}
+#mg-op .gate small{line-height:1.7;text-align:center;font-size:13px;color:rgba(238,229,210,.8);text-shadow:0 0 8px #05070F}
 @keyframes opq{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 #mg-dance{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,12,24,.82);z-index:20}
 #mg-dance .dn{width:200px;height:228px;background:url(oni_dance.webp) 0 0/1000% 1000% no-repeat}
@@ -270,8 +271,8 @@ body {
   </footer>
 </div>
 <div id="mg-op" role="dialog" aria-label="オープニング"><div class="box" id="mg-opb"><video id="mg-opv" playsinline webkit-playsinline preload="none" disablepictureinpicture></video></div>
-  <button class="gate" id="mg-opt"><i><svg width="34" height="34" viewBox="0 0 34 34"><path d="M10 5 29 17 10 29Z" fill="#F4E3B8"/></svg></i><b>タップで、<br>はじまり、はじまり。</b><small>30秒・音が出ます</small></button>
-  <button class="osnd" id="mg-ops" aria-label="音を止める・鳴らす"><svg viewBox="0 0 64 64" width="25" height="25" fill="none" stroke="#D6B36B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 25.5H19.5L32.5 14.5V49.5L19.5 38.5H11Z"/><path class="on" d="M40.8 25.8A8.5 8.5 0 0 1 40.8 38.2M46.3 19.9A16.5 16.5 0 0 1 46.3 44.1"/><path class="no" d="M40.5 25L54 39M54 25L40.5 39"/></svg></button><button class="skip" id="mg-opx">とばす ›</button></div>
+  <button class="gate" id="mg-opt"><i><svg width="34" height="34" viewBox="0 0 34 34"><path d="M10 5 29 17 10 29Z" fill="#F4E3B8"/></svg></i><b>タップで、<br>はじまり、はじまり。</b><small>30秒・音が出ます。<br>途中でタップすると、とばせます。</small></button>
+  <button class="osnd" id="mg-ops" aria-label="音を止める・鳴らす"><svg viewBox="0 0 64 64" width="25" height="25" fill="none" stroke="#D6B36B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 25.5H19.5L32.5 14.5V49.5L19.5 38.5H11Z"/><path class="on" d="M40.8 25.8A8.5 8.5 0 0 1 40.8 38.2M46.3 19.9A16.5 16.5 0 0 1 46.3 44.1"/><path class="no" d="M40.5 25L54 39M54 25L40.5 39"/></svg></button><button class="skip" id="mg-opx"><span class="tp">タップで</span>とばす ›</button></div>
 <script>
 (function(){
   var W={"ok": ["02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "17", "18", "34", "35", "36", "37", "38", "39", "41", "42", "43", "44", "45", "46", "47", "49", "51", "52", "53", "54", "55", "56", "57", "58", "59", "60", "64", "65", "66", "67", "68", "69", "71", "72"], "meta": {"01": ["此岸彼岸", 1984], "02": ["祝福", 1986], "03": ["追憶", 1987], "04": ["風神", 1988], "05": ["雷神", 1989], "06": ["飛天", 1990], "07": ["シルクロードの乙女", 1990], "08": ["オアシス", 1991], "09": ["チンチャーとスジャター", 1991], "10": ["泉", 1992], "11": ["泉の門", 1992], "12": ["行者", 1993], "13": ["沙州胡人", 1981], "14": ["業", 1981], "15": ["四門出遊", 1982], "16": ["行", 1978], "17": ["出城", 1979], "18": ["女の十一面", 1980], "34": ["手", 1966], "35": ["仏たち", 1966], "36": ["鳥の園", 1967], "37": ["サマルカンドの女王", 1972], "38": ["サルタンの夢", 1973], "39": ["不安な期待", 1973], "40": ["絹の道", 1974], "41": ["アルハムブラ（赤い城）", 1975], "42": ["創造神", 1976], "43": ["シルクロードの記念碑", 1976], "44": ["シルクロードの姉妹", 1977], "45": ["敦煌", 1982], "46": ["嘉峪関", 1983], "47": ["長安", 1985], "48": ["掠奪", 1985], "49": ["敦煌飛天", 1985], "50": ["娘子軍", 1986], "51": ["エメラルド寺院", 1987], "52": ["天山細君", 1990], "53": ["五比丘尼とマーラ三人娘", 1993], "54": ["5人の比丘尼", 1993], "55": ["牽牛（七夕）", 1994], "56": ["織姫（七夕）", 1995], "57": ["瑞翔（緞帳のための）", 1994], "58": ["北から南から", 1995], "59": ["雨神", 1996], "60": ["花神", 1997], "64": ["日神", 1997], "65": ["月神", 1997], "66": ["女たちの記念碑", 1998], "67": ["雪神", 1998], "68": ["霧神", 1999], "69": ["飛天・地天", 1999], "71": ["風神（シルクロード）", 1988], "72": ["雷神（シルクロード）", 1988]}}, NAME="夜の修復室";
@@ -888,11 +889,11 @@ body {
   //    初めて開いた人には、始めに一度だけ流す。2回目からはすぐトップ画面（下の「オープニング」でいつでも見られる）。「とばす」でいつでもトップへ
   //    ブラウザは、人が触るまで音を出せない。止められたら「タップで、はじまり、はじまり。」を出す。音を切っている人には、音なしですぐ流す
   //    ?op=0 出さない（試すとき）・?op=1 いつも出す。動きを減らす設定・データ節約の人には、自分からは流さない
-  var OP=document.getElementById('mg-op'),OV=document.getElementById('mg-opv'),OB=document.getElementById('mg-opb'),opT=0;
+  var OP=document.getElementById('mg-op'),OV=document.getElementById('mg-opv'),OB=document.getElementById('mg-opb'),opT=0,opS=0;
   function opFit(){var w=window.innerWidth,h=window.innerHeight,c=Math.min(w/600,h/1298),m=Math.max(w/600,h/1298),k=Math.min(m,w/600>h/1298?c/.88:c/.965),x=600*k,y=1298*k;OB.style.width=x+'px';OB.style.height=y+'px';
     var a=x<w-2,b=y<h-2,g=a?'linear-gradient(90deg,transparent,#000 '+Math.min(60,x*.08)+'px,#000 calc(100% - '+Math.min(60,x*.08)+'px),transparent)':b?'linear-gradient(180deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)':'';OB.style.webkitMaskImage=OB.style.maskImage=g}   // 字が切れない所まで大きく（上下6%まで切ってよい）。余る所は、ふちをぼかす
   function opSnd(){document.getElementById('mg-ops').classList.toggle('off',muted());OV.muted=muted();try{OV.volume=Math.max(0,Math.min(1,VOL/VOLB))}catch(e){}}
-  function opPlay(hand){clearTimeout(opT);OP.classList.remove('wait');opSnd();var p;try{p=OV.play()}catch(e){return opEnd()}
+  function opPlay(hand){clearTimeout(opT);opS=Date.now();OP.classList.remove('wait');opSnd();var p;try{p=OV.play()}catch(e){return opEnd()}
     if(p&&p.catch)p.catch(function(e){if(!window.__mgOp)return;if(e&&e.name=='NotAllowedError'&&!hand)OP.classList.add('wait');else if(!e||e.name!='AbortError')opEnd(1)})}
   function opShow(hand){if(window.__mgOp)return;window.__mgOp=1;window.mgBgm('');OP.classList.remove('out','play','wait');OP.classList.add('on');opFit();
     if(!OV.getAttribute('src')){OV.preload='auto';OV.src='movie/opening.mp4?v=1'}else try{OV.currentTime=0}catch(e){}
@@ -901,6 +902,7 @@ body {
     OP.classList.add('out');var n=0,v0=OV.volume,f=setInterval(function(){n++;try{OV.volume=Math.max(0,v0*(1-n/10))}catch(e){}if(n>=10){clearInterval(f);OV.pause();OP.classList.remove('on','play','wait')}},50);startBgm()}
   OV.addEventListener('playing',function(){OP.classList.add('play')});OV.addEventListener('ended',opEnd);OV.addEventListener('error',function(){opEnd(1)});   // 読み込めないときは、そのままトップへ（見たことにはしない）
  
+  OP.addEventListener('click',function(e){if(window.__mgOp&&!OP.classList.contains('wait')&&!e.target.closest('button')&&Date.now()-opS>600)opEnd()});   // どこを押しても、とばせる（1/2 21:02 ユーザー「オープニングはタップで飛びせるように」）。始めるタップの二度押しでは、とばさない
   document.getElementById('mg-opx').onclick=opEnd;document.getElementById('mg-opt').onclick=function(){opPlay(true)};document.getElementById('mg-opgo').onclick=function(){opShow(true)};
   document.getElementById('mg-ops').onclick=function(){document.getElementById('mg-snd').click();opSnd()};
   addEventListener('resize',opFit);addEventListener('keydown',function(e){if(window.__mgOp&&e.key=='Escape')opEnd()});
@@ -928,6 +930,7 @@ body {
 })();
 </script>
 <!--MG-TITLE-END-->
+
 
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
@@ -1037,7 +1040,7 @@ const engine = new Engine(GODOT_CONFIG);
 		engine.startGame({
 			'onProgress': function (current, total) {
 				if (current > 0 && total > 0) {
-					statusProgress.value = current; window.__mgProg = current / total;
+					statusProgress.value = current; window.__mgProg = current / total; window.__mgProg = current / total;
 					statusProgress.max = total;
 				} else {
 					statusProgress.removeAttribute('value');
